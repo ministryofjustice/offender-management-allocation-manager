@@ -147,13 +147,13 @@ feature "view POM's caseload" do
     end
 
     it 'displays paginated cases for a specific POM' do
-      expect(page).to have_content("Your cases (21)")
-      expect(page).to have_content("All your cases")
+      expect(page).to have_text("Your cases (21)")
+      expect(page).to have_text("All your cases")
       sorted_offenders.first(20).each_with_index do |offender, index|
         name = "#{offender.fetch(:lastName)}, #{offender.fetch(:firstName)}"
 
         within "#all-cases .offender_row_#{index}" do
-          expect(page).to have_content(name)
+          expect(page).to have_text(name)
         end
       end
     end
@@ -164,7 +164,7 @@ feature "view POM's caseload" do
       sorted_offenders.last(20).reverse.each_with_index do |offender, index|
         name = "#{offender.fetch(:lastName)}, #{offender.fetch(:firstName)}"
         within "#all-cases .offender_row_#{index}" do
-          expect(page).to have_content(name)
+          expect(page).to have_text(name)
         end
       end
     end
@@ -176,7 +176,7 @@ feature "view POM's caseload" do
         within "#all-cases .offender_row_#{row_index}" do
           offender = offenders.detect { |o| o.fetch(:prisonerNumber) == offender_ids_by_release_date[row_index] }
           name = "#{offender.fetch(:lastName)}, #{offender.fetch(:firstName)}"
-          expect(page).to have_content(name)
+          expect(page).to have_text(name)
         end
       end
     end
@@ -195,19 +195,19 @@ feature "view POM's caseload" do
       # ascending order
       find('#all-cases .govuk-table').click_link 'Location'
       within "#all-cases .offender_row_0" do
-        expect(page).to have_content(moved_offenders.last[:lastName])
+        expect(page).to have_text(moved_offenders.last[:lastName])
       end
 
       # descending order
       find('#all-cases .govuk-table').click_link 'Location'
       within "#all-cases .offender_row_0" do
-        expect(page).to have_content(sorted_locations.last[:lastName])
+        expect(page).to have_text(sorted_locations.last[:lastName])
       end
     end
 
     it 'shows the tier' do
       within('#all-cases .offender_row_20 .tier') do
-        expect(page).to have_content('A')
+        expect(page).to have_text('A')
       end
     end
 
@@ -216,7 +216,7 @@ feature "view POM's caseload" do
     end
 
     it 'can show us all upcoming handovers' do
-      find('a[href="#upcoming-releases"]').click
+      click_link href: '#upcoming-releases'
       expect(page).to have_css('#upcoming-releases tbody tr.govuk-table__row', count: 3)
     end
 
@@ -234,7 +234,7 @@ feature "view POM's caseload" do
         expected_name = "#{first_offender.fetch(:lastName)}, #{first_offender.fetch(:firstName)}"
 
         within('#all-cases .offender_row_0') do
-          expect(page).to have_content(expected_name)
+          expect(page).to have_text(expected_name)
           click_link expected_name
         end
 

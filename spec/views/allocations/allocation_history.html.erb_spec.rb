@@ -43,7 +43,7 @@ RSpec.describe "allocations/history", type: :view do
         expect(page.css('.moj-timeline__date')).to have_text("19th November 2060 (11:28)")
         expect(page.css('.moj-timeline__date')).to have_text("by #{ea.created_by_firstname} #{ea.created_by_lastname}")
 
-        expect(page.css('.moj-timeline__description')).to have_content('Assessment outcome: not eligible.')
+        expect(page.css('.moj-timeline__description')).to have_text('Assessment outcome: not eligible.')
       end
 
       include_examples 'view link'
@@ -58,9 +58,9 @@ RSpec.describe "allocations/history", type: :view do
         expect(page.css('.moj-timeline__date')).to have_text("19th November 2060 (11:28)")
         expect(page.css('.moj-timeline__date')).to have_text("by #{ea.created_by_firstname} #{ea.created_by_lastname}")
 
-        expect(page.css('.moj-timeline__description')).to have_content('Assessment outcome: eligible.')
-        expect(page.css('.moj-timeline__description')).to have_content('The assessment has not been sent to the community probation team.')
-        expect(page.css('.moj-timeline__description')).to have_content('We will remind the allocated POM to make a new assessment 18 months before release.')
+        expect(page.css('.moj-timeline__description')).to have_text('Assessment outcome: eligible.')
+        expect(page.css('.moj-timeline__description')).to have_text('The assessment has not been sent to the community probation team.')
+        expect(page.css('.moj-timeline__description')).to have_text('We will remind the allocated POM to make a new assessment 18 months before release.')
       end
 
       include_examples 'view link'
@@ -75,7 +75,7 @@ RSpec.describe "allocations/history", type: :view do
         expect(page.css('.moj-timeline__date')).to have_text("19th November 2060 (11:28)")
         expect(page.css('.moj-timeline__date')).to have_text("by #{ea.created_by_firstname} #{ea.created_by_lastname}")
 
-        expect(page.css('.moj-timeline__description')).to have_content('Assessment outcome: not eligible.')
+        expect(page.css('.moj-timeline__description')).to have_text('Assessment outcome: not eligible.')
       end
 
       include_examples 'view link'
@@ -90,9 +90,9 @@ RSpec.describe "allocations/history", type: :view do
         expect(page.css('.moj-timeline__date')).to have_text("19th November 2060 (11:28)")
         expect(page.css('.moj-timeline__date')).to have_text("by #{ea.created_by_firstname} #{ea.created_by_lastname}")
 
-        expect(page.css('.moj-timeline__description')).to have_content('Assessment outcome: discretionary.')
-        expect(page.css('.moj-timeline__description')).to have_content('The assessment has not been sent to the community probation team.')
-        expect(page.css('.moj-timeline__description')).to have_content('We will remind the allocated POM to make a new assessment 18 months before release.')
+        expect(page.css('.moj-timeline__description')).to have_text('Assessment outcome: discretionary.')
+        expect(page.css('.moj-timeline__description')).to have_text('The assessment has not been sent to the community probation team.')
+        expect(page.css('.moj-timeline__description')).to have_text('We will remind the allocated POM to make a new assessment 18 months before release.')
       end
 
       include_examples 'view link'
@@ -107,8 +107,8 @@ RSpec.describe "allocations/history", type: :view do
         expect(page.css('.moj-timeline__date')).to have_text("19th November 2060 (11:28)")
         expect(page.css('.moj-timeline__date')).to have_text("by #{ea.created_by_firstname} #{ea.created_by_lastname}")
 
-        expect(page.css('.moj-timeline__description')).to have_content('Assessment outcome: eligible.')
-        expect(page.css('.moj-timeline__description')).to have_content('The case handover date has been updated. The community probation team will allocate a COM to take responsibility for this case early.')
+        expect(page.css('.moj-timeline__description')).to have_text('Assessment outcome: eligible.')
+        expect(page.css('.moj-timeline__description')).to have_text('The case handover date has been updated. The community probation team will allocate a COM to take responsibility for this case early.')
       end
 
       include_examples 'view link'
@@ -123,8 +123,8 @@ RSpec.describe "allocations/history", type: :view do
         expect(page.css('.moj-timeline__date')).to have_text("19th November 2060 (11:28)")
         expect(page.css('.moj-timeline__date')).to have_text("by #{ea.created_by_firstname} #{ea.created_by_lastname}")
 
-        expect(page.css('.moj-timeline__description')).to have_content('Assessment outcome is discretionary.')
-        expect(page.css('.moj-timeline__description')).to have_content('The community probation team will need to make a decision.')
+        expect(page.css('.moj-timeline__description')).to have_text('Assessment outcome is discretionary.')
+        expect(page.css('.moj-timeline__description')).to have_text('The community probation team will need to make a decision.')
       end
 
       include_examples 'view link'
@@ -142,10 +142,10 @@ RSpec.describe "allocations/history", type: :view do
         expect(page.css('.moj-timeline__date')).to have_text("by #{ea.created_by_firstname} #{ea.created_by_lastname}")
         expect(page.css('.moj-timeline__date')).to have_text("by #{ea.updated_by_firstname} #{ea.updated_by_lastname}")
 
-        expect(page.css('.moj-timeline__description')).to have_content('Assessment outcome is discretionary.')
-        expect(page.css('.moj-timeline__description')).to have_content('The community probation team will need to make a decision.')
-        expect(page.css('.moj-timeline__description')).to have_content('The community probation team accepted the early allocation referral.')
-        expect(page.css('.moj-timeline__description')).to have_content('The case handover date has been updated. The community probation team will allocate a COM to take responsibility for this case early.')
+        expect(page.css('.moj-timeline__description')).to have_text('Assessment outcome is discretionary.')
+        expect(page.css('.moj-timeline__description')).to have_text('The community probation team will need to make a decision.')
+        expect(page.css('.moj-timeline__description')).to have_text('The community probation team accepted the early allocation referral.')
+        expect(page.css('.moj-timeline__description')).to have_text('The case handover date has been updated. The community probation team will allocate a COM to take responsibility for this case early.')
       end
 
       include_examples 'view link'
@@ -163,9 +163,9 @@ RSpec.describe "allocations/history", type: :view do
         expect(page.css('.moj-timeline__date')).to have_text("by #{ea.created_by_firstname} #{ea.created_by_lastname}")
         expect(page.css('.moj-timeline__date')).to have_text("by #{ea.updated_by_firstname} #{ea.updated_by_lastname}")
 
-        expect(page.css('.moj-timeline__description')).to have_content('Assessment outcome is discretionary.')
-        expect(page.css('.moj-timeline__description')).to have_content('The community probation team will need to make a decision.')
-        expect(page.css('.moj-timeline__description')).to have_content('The community probation team declined the early allocation referral.')
+        expect(page.css('.moj-timeline__description')).to have_text('Assessment outcome is discretionary.')
+        expect(page.css('.moj-timeline__description')).to have_text('The community probation team will need to make a decision.')
+        expect(page.css('.moj-timeline__description')).to have_text('The community probation team declined the early allocation referral.')
       end
 
       include_examples 'view link'

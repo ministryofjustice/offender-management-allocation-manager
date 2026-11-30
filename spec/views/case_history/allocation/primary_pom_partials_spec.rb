@@ -82,7 +82,7 @@ RSpec.describe 'case_history/allocation primary POM partials', type: :view do
       expect(page).to have_css('.moj-timeline__description', text: '(email address not found)')
       expect(page).to have_css('.moj-timeline__description', text: 'Tier: B')
       expect(page).to have_css('.moj-timeline__description', text: 'ROSH: N/A')
-      expect(page).not_to have_css('.app-override-reasons')
+      expect(page).to have_no_css('.app-override-reasons')
     end
   end
 end

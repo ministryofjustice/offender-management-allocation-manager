@@ -14,7 +14,7 @@ RSpec.describe 'handovers/cells/_handover_dates' do
     end
 
     it 'has no highlights' do
-      expect(page).not_to have_css '.highlight-primary'
+      expect(page).to have_no_css '.highlight-primary'
     end
   end
 

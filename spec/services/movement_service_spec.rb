@@ -15,7 +15,7 @@ describe MovementService, type: :feature do
   end
 
   before do
-    stub_agencies(HmppsApi::PrisonApi::AgenciesApi::HOSPITAL_AGENCY_TYPE)
+    allow(described_class).to receive(:hospital_agencies).and_return(['HOS1'])
     stub_request(:get, "#{ApiHelper::T3}/movements?fromDateTime=2018-02-20T00:00&movementDate=2019-02-20")
       .to_return(body: movements.to_json)
 
@@ -165,11 +165,11 @@ describe MovementService, type: :feature do
                          fromAgency: 'HOS1', toAgency: 'GTI')
       end
 
-      it 'returns true', flaky: true do
+      it 'returns true' do
         expect(processed).to be true
       end
 
-      it 'de-allocates offender', flaky: true do
+      it 'de-allocates offender' do
         processed
         expect(existing_allocation.reload.active?).to eq(false)
       end
@@ -194,7 +194,7 @@ describe MovementService, type: :feature do
         expect(described_class.process_movement(valid_release('AGI'))).to be true
       end
 
-      it 'delegates hospital release cleanup to OffenderReleasedService', flaky: true do
+      it 'delegates hospital release cleanup to OffenderReleasedService' do
         expect(OffenderReleasedService).to receive(:release_offender).with('G7266VD', prison_code: 'HOS1')
 
         expect(described_class.process_movement(valid_release('HOS1'))).to be true

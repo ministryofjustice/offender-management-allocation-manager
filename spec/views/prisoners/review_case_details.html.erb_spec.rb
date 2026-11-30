@@ -15,7 +15,7 @@ RSpec.describe "prisoners/review_case_details", type: :view do
   let(:contacts_table) { page.all('table.govuk-table').last }
   let(:vlo_row) { contacts_table.find('tr', text: 'Victim liaison officer (VLO)') }
   let(:vlo_cells) { vlo_row.all('td') }
-  let(:at_a_glance_summary) { page.all('dl.govuk-summary-list').first }
+  let(:at_a_glance_summary) { page.first('dl.govuk-summary-list') }
   let(:case_info) { build(:case_information, :manual_entry, rosh_level: 'HIGH') }
   let(:prison) { build(:prison) }
   let(:offender) { build(:mpc_offender, prison: prison, offender: case_info.offender, prison_record: api_offender) }
@@ -25,7 +25,7 @@ RSpec.describe "prisoners/review_case_details", type: :view do
     before { render }
 
     it 'renders the ordinary rows as two visible columns using colspan on the value cell' do
-      rows_by_label = sentence_and_offence_table.all('tr').index_by { |row| row.all('td, th').first.text.squish }
+      rows_by_label = sentence_and_offence_table.all('tr').index_by { |row| row.first('td, th').text.squish }
 
       ['Main offence', 'Sentence start date'].each do |label|
         row = rows_by_label.fetch(label)
@@ -44,7 +44,7 @@ RSpec.describe "prisoners/review_case_details", type: :view do
       end
 
       it 'shows N/A for the POM type value' do
-        row = at_a_glance_summary.find('#pom-type-row')
+        row = at_a_glance_summary.find_by_id('pom-type-row')
 
         expect(row).to have_text('POM type')
         expect(row).to have_text('N/A')
@@ -60,7 +60,7 @@ RSpec.describe "prisoners/review_case_details", type: :view do
     it 'shows the rosh row' do
       render
 
-      row = at_a_glance_summary.find('#rosh-row')
+      row = at_a_glance_summary.find_by_id('rosh-row')
 
       expect(row).to have_text('ROSH')
       expect(row).to have_text('High')
@@ -69,7 +69,7 @@ RSpec.describe "prisoners/review_case_details", type: :view do
     it 'shows the rosh change link when the case information is editable' do
       render
 
-      row = at_a_glance_summary.find('#rosh-row')
+      row = at_a_glance_summary.find_by_id('rosh-row')
 
       expect(row).to have_link('Change', href: edit_prison_prisoner_case_information_path(prison, offender.offender_no, from: :review_case))
     end
@@ -77,7 +77,7 @@ RSpec.describe "prisoners/review_case_details", type: :view do
     it 'shows the pom role needed row' do
       render
 
-      row = at_a_glance_summary.find('#pom-role-needed-row')
+      row = at_a_glance_summary.find_by_id('pom-role-needed-row')
 
       expect(row).to have_text('POM role needed')
       expect(row).to have_text('Responsible')
@@ -86,7 +86,7 @@ RSpec.describe "prisoners/review_case_details", type: :view do
     it 'shows the override change link in the pom role needed row when custody is currently responsible' do
       render
 
-      row = at_a_glance_summary.find('#pom-role-needed-row')
+      row = at_a_glance_summary.find_by_id('pom-role-needed-row')
 
       expect(row).to have_link('Change', href: new_prison_responsibility_path(prison, offender.offender_no, from: :review_case))
     end
@@ -115,7 +115,7 @@ RSpec.describe "prisoners/review_case_details", type: :view do
       end
 
       it 'shows the pom role needed row with a removal change link' do
-        row = at_a_glance_summary.find('#pom-role-needed-row')
+        row = at_a_glance_summary.find_by_id('pom-role-needed-row')
 
         expect(row).to have_text('Supporting')
         expect(row).to have_link('Change', href: confirm_removal_prison_responsibility_path(prison, nomis_offender_id: offender.offender_no, from: :review_case))
@@ -134,10 +134,10 @@ RSpec.describe "prisoners/review_case_details", type: :view do
       end
 
       it 'shows no change link in the pom role needed row' do
-        row = at_a_glance_summary.find('#pom-role-needed-row')
+        row = at_a_glance_summary.find_by_id('pom-role-needed-row')
 
         expect(row).to have_text('Supporting')
-        expect(row).not_to have_link('Change')
+        expect(row).to have_no_link('Change')
       end
     end
   end
@@ -146,7 +146,7 @@ RSpec.describe "prisoners/review_case_details", type: :view do
     before { render }
 
     it 'renders the ordinary rows as two visible columns using colspan on the value cell' do
-      rows_by_label = handover_table.all('tr').index_by { |row| row.all('td, th').first.text.squish }
+      rows_by_label = handover_table.all('tr').index_by { |row| row.first('td, th').text.squish }
 
       ['LDU', 'LDU email', 'COM', 'COM email'].each do |label|
         row = rows_by_label.fetch(label)
@@ -163,7 +163,7 @@ RSpec.describe "prisoners/review_case_details", type: :view do
         before { render }
 
         it 'displays no VLOs' do
-          expect(vlo_row).not_to have_css('.vlo-details')
+          expect(vlo_row).to have_no_css('.vlo-details')
         end
 
         it 'indicates no VLOs added' do
@@ -176,7 +176,7 @@ RSpec.describe "prisoners/review_case_details", type: :view do
 
         it 'has a stand-alone link to create a VLO' do
           expect(vlo_cells[1]).to have_link('Add new VLO contact')
-          expect(vlo_cells[2]).not_to have_link('Add new VLO contact')
+          expect(vlo_cells[2]).to have_no_link('Add new VLO contact')
         end
       end
 
@@ -191,13 +191,13 @@ RSpec.describe "prisoners/review_case_details", type: :view do
         end
 
         it 'does not indicate no VLOs added' do
-          expect(vlo_row).not_to have_css('td', text: 'No VLO details added')
+          expect(vlo_row).to have_no_css('td', text: 'No VLO details added')
         end
 
         it 'shows the management links in a separate actions cell' do
           expect(vlo_row).to have_css('td', count: 3)
           expect(vlo_cells[1]).to have_link('Add new VLO contact')
-          expect(vlo_cells[2]).not_to have_link('Add new VLO contact')
+          expect(vlo_cells[2]).to have_no_link('Add new VLO contact')
           expect(vlo_cells[2]).to have_link('Change details')
           expect(vlo_cells[2]).to have_link('Remove contact')
         end
@@ -211,7 +211,7 @@ RSpec.describe "prisoners/review_case_details", type: :view do
         before { render }
 
         it 'displays no VLOs' do
-          expect(vlo_row).not_to have_css('.vlo-details')
+          expect(vlo_row).to have_no_css('.vlo-details')
         end
 
         it 'has a message containing a link to create a VLO' do
@@ -219,7 +219,7 @@ RSpec.describe "prisoners/review_case_details", type: :view do
         end
 
         it 'has no stand-alone link to create a VLO' do
-          expect(vlo_row).not_to have_css('a', text: 'Add new VLO contact')
+          expect(vlo_row).to have_no_css('a', text: 'Add new VLO contact')
         end
       end
 
@@ -234,12 +234,12 @@ RSpec.describe "prisoners/review_case_details", type: :view do
         end
 
         it 'has no message containing a link to create a VLO' do
-          expect(vlo_row).not_to have_css('a', text: 'add it to this service')
+          expect(vlo_row).to have_no_css('a', text: 'add it to this service')
         end
 
         it 'has a stand-alone link to create a VLO' do
           expect(vlo_cells[1]).to have_link('Add new VLO contact')
-          expect(vlo_cells[2]).not_to have_link('Add new VLO contact')
+          expect(vlo_cells[2]).to have_no_link('Add new VLO contact')
         end
       end
     end

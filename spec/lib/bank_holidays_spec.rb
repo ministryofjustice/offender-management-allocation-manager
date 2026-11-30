@@ -3,9 +3,11 @@ describe BankHolidays do
     stub_request(:get, BankHolidays::API_URL).to_return(body: body.to_json)
   end
 
-  before do
-    Timecop.travel(Date.parse("01/01/2024"))
+  around do |example|
+    Timecop.travel(Date.new(2024, 1, 1)) { example.run }
+  end
 
+  before do
     bank_holidays_api_will_return({
       'england-and-wales' => {
         events: [
@@ -54,10 +56,10 @@ describe BankHolidays do
     expect(described_class.dates('scotland')).to eq(%w[2024-01-01 2024-01-02 2024-03-29].map { Date.parse(it) })
     expect(described_class.dates('northern-ireland')).to eq(%w[2024-01-01 2024-03-18 2024-03-29].map { Date.parse(it) })
 
-    Timecop.travel(Date.parse("01/02/2024"))
-
-    expect(described_class.dates('england-and-wales')).to eq([])
-    expect(described_class.dates('scotland')).to eq([])
-    expect(described_class.dates('northern-ireland')).to eq([])
+    Timecop.travel(Date.new(2024, 2, 1)) do
+      expect(described_class.dates('england-and-wales')).to eq([])
+      expect(described_class.dates('scotland')).to eq([])
+      expect(described_class.dates('northern-ireland')).to eq([])
+    end
   end
 end

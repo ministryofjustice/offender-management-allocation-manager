@@ -31,8 +31,8 @@ describe "HOMD views handover summary for a Prison" do
     offender_with_upcoming_handover = offender_with_upcoming_handover(offender_records.first, allocated_to: poms_at_prison['emily'], at_prison: prison)
 
     visit upcoming_prison_handovers_path(prison_id: prison.code)
-    expect(page).to have_content("Upcoming handovers (1)")
-    expect(page).to have_content(offender_with_upcoming_handover.nomis_offender_id)
+    expect(page).to have_text("Upcoming handovers (1)")
+    expect(page).to have_text(offender_with_upcoming_handover.nomis_offender_id)
   end
 
   specify 'HOMD can view upcoming handovers for a POM' do
@@ -40,9 +40,9 @@ describe "HOMD views handover summary for a Prison" do
     another_offender_with_upcoming_handover_but_different_pom = offender_with_upcoming_handover(offender_records.second, allocated_to: poms_at_prison['frank'], at_prison: prison)
 
     visit prison_show_pom_tab_path(prison_id: prison.code, nomis_staff_id: poms_at_prison['emily'].staffId, tab: 'handover')
-    expect(page).to have_content("Upcoming handovers (1)")
-    expect(page).to have_content(offender_with_upcoming_handover.nomis_offender_id)
-    expect(page).not_to have_content(another_offender_with_upcoming_handover_but_different_pom.nomis_offender_id)
+    expect(page).to have_text("Upcoming handovers (1)")
+    expect(page).to have_text(offender_with_upcoming_handover.nomis_offender_id)
+    expect(page).to have_no_text(another_offender_with_upcoming_handover_but_different_pom.nomis_offender_id)
 
     # Offender links go to the allocation page, not the prisoner profile
     within 'tr', text: offender_with_upcoming_handover.nomis_offender_id do
@@ -50,25 +50,25 @@ describe "HOMD views handover summary for a Prison" do
     end
 
     # POM column is hidden since we're already viewing this POM's cases
-    expect(page).not_to have_css('th', text: 'POM')
+    expect(page).to have_no_css('th', text: 'POM')
   end
 
   specify 'HOMD can view in progress handovers' do
     offender_with_in_progress_handover = offender_with_handover_in_progress(offender_records.second, allocated_to: poms_at_prison['frank'], at_prison: prison)
 
     visit in_progress_prison_handovers_path(prison_id: prison.code)
-    expect(page).to have_content("Handovers in progress (1)")
-    expect(page).to have_content(offender_with_in_progress_handover.nomis_offender_id)
+    expect(page).to have_text("Handovers in progress (1)")
+    expect(page).to have_text(offender_with_in_progress_handover.nomis_offender_id)
   end
 
   specify 'HOMD can handovers with overdue tasks' do
     offender_with_overdue_handover_tasks = offender_with_overdue_handover_tasks(offender_records.second, allocated_to: poms_at_prison['frank'], at_prison: prison)
 
     visit overdue_tasks_prison_handovers_path(prison_id: prison.code)
-    expect(page).to have_content("Handovers in progress (1)")
-    expect(page).to have_content("Overdue tasks (1)")
+    expect(page).to have_text("Handovers in progress (1)")
+    expect(page).to have_text("Overdue tasks (1)")
     within 'tr', text: offender_with_overdue_handover_tasks.nomis_offender_id do
-      expect(page).to have_content('Handover tasks overdue')
+      expect(page).to have_text('Handover tasks overdue')
     end
   end
 
@@ -76,8 +76,8 @@ describe "HOMD views handover summary for a Prison" do
     offender_with_com_allocation_overdue = offender_in_handover_with_com_allocation_overdue(offender_records.first, allocated_to: poms_at_prison['emily'], at_prison: prison)
 
     visit com_allocation_overdue_prison_handovers_path(prison_id: prison.code)
-    expect(page).to have_content("Handovers in progress (1)")
-    expect(page).to have_content("COM allocation overdue (1)")
-    expect(page).to have_content(offender_with_com_allocation_overdue.nomis_offender_id)
+    expect(page).to have_text("Handovers in progress (1)")
+    expect(page).to have_text("COM allocation overdue (1)")
+    expect(page).to have_text(offender_with_com_allocation_overdue.nomis_offender_id)
   end
 end

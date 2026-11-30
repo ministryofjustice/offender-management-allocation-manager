@@ -60,8 +60,8 @@ feature 'Co-working' do
         nomis_offender_id, secondary_pom_nomis_id: secondary_pom[:staff_id]
       )
 
-      expect(page).to have_content("Check co-working allocation details")
-      expect(page).to have_content("We will send the information below to co-working prison POM #{secondary_pom[:email]}")
+      expect(page).to have_text("Check co-working allocation details")
+      expect(page).to have_text("We will send the information below to co-working prison POM #{secondary_pom[:email]}")
       expect(page).to have_button('Complete allocation')
       expect(page).to have_link('Cancel')
 
@@ -77,8 +77,8 @@ feature 'Co-working' do
 
       visit prison_prisoner_allocation_path(prison.code, nomis_offender_id)
       within '#co-working-pom' do
-        expect(page).to have_content 'Remove'
-        expect(page).to have_content 'Moic Integration-Tests'
+        expect(page).to have_text 'Remove'
+        expect(page).to have_text 'Moic Integration-Tests'
         expect(page).to have_link('Moic Integration-Tests', href: prison_pom_path(prison.code, secondary_pom[:staff_id]))
       end
     end
@@ -106,8 +106,8 @@ feature 'Co-working' do
       end
 
       expect(page).to have_current_path(confirm_removal_prison_coworking_path(prison.code, nomis_offender_id))
-      expect(page).to have_content "You are removing co-working POM #{secondary_pom[:pom_name]} who was working with #{prisoner_name}. The Responsible POM is #{prison_pom[:pom_name]}."
-      expect(page).to have_content "We will send a confirmation email to #{prison_pom[:email]}"
+      expect(page).to have_text "You are removing co-working POM #{secondary_pom[:pom_name]} who was working with #{prisoner_name}. The Responsible POM is #{prison_pom[:pom_name]}."
+      expect(page).to have_text "We will send a confirmation email to #{prison_pom[:email]}"
     end
 
     scenario 'cancel removal of a co-working POM' do
@@ -138,7 +138,7 @@ feature 'Co-working' do
 
       click_button 'Confirm'
       expect(page).to have_current_path(prison_prisoner_allocation_path(prison.code, 'G4273GI'))
-      expect(page).to have_content("#{secondary_pom[:pom_name]} removed as co-working POM for #{prisoner_name_forwards}")
+      expect(page).to have_text("#{secondary_pom[:pom_name]} removed as co-working POM for #{prisoner_name_forwards}")
 
       within '#co-working-pom' do
         expect(page).to have_link 'Allocate'
@@ -177,9 +177,9 @@ feature 'Co-working' do
       visit prison_prisoner_allocation_path(prison.code, nomis_offender_id)
 
       within '#co-working-pom' do
-        expect(page).to have_content secondary_pom[:pom_name]
+        expect(page).to have_text secondary_pom[:pom_name]
         expect(page).to have_link 'Remove'
-        expect(page).not_to have_link(secondary_pom[:pom_name], href: prison_pom_path(prison.code, secondary_pom[:staff_id]))
+        expect(page).to have_no_link(secondary_pom[:pom_name], href: prison_pom_path(prison.code, secondary_pom[:staff_id]))
       end
     end
   end

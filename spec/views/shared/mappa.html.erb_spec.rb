@@ -51,7 +51,7 @@ RSpec.describe "shared/_mappa", type: :view do
       let(:review_date) { nil }
 
       it 'does not display the last updated section' do
-        expect(widget).not_to have_text('Last updated')
+        expect(widget).to have_no_text('Last updated')
         expect(widget.at_css('hr')).to be_nil
       end
     end
@@ -69,11 +69,11 @@ RSpec.describe "shared/_mappa", type: :view do
     end
 
     it 'does not display a last updated date' do
-      expect(widget).not_to have_text('Last updated')
+      expect(widget).to have_no_text('Last updated')
     end
 
     it 'does not display an error message' do
-      expect(widget).not_to have_text('Something went wrong')
+      expect(widget).to have_no_text('Something went wrong')
     end
   end
 

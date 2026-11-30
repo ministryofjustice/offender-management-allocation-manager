@@ -73,7 +73,7 @@ RSpec.feature "Update case information", type: :feature do
 
       click_on('Update')
 
-      expect(page).to have_content('There is a problem')
+      expect(page).to have_text('There is a problem')
 
       click_link('Back')
 

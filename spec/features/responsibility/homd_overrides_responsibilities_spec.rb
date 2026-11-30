@@ -32,8 +32,8 @@ describe 'HOMD overrides responsibilities' do
 
     visit allocated_prison_prisoners_path(prison)
     click_on 'Offender, Overridden'
-    expect(page).to have_content('Current responsibility Custody')
-    expect(page).not_to have_css('#responsibility-override-badge')
+    expect(page).to have_text('Current responsibility Custody')
+    expect(page).to have_no_css('#responsibility-override-badge')
   end
 
   specify 'HOMD overrides POM responsibility of case to community' do
@@ -57,7 +57,7 @@ describe 'HOMD overrides responsibilities' do
 
     visit allocated_prison_prisoners_path(prison)
     click_on 'Offender, Calculated'
-    expect(page).to have_content('Current responsibility Community')
+    expect(page).to have_text('Current responsibility Community')
     expect(page).to have_css('#responsibility-override-badge', text: 'Responsibility overridden')
   end
 end

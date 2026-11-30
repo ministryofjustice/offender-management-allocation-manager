@@ -175,7 +175,7 @@ RSpec.describe 'reallocations/confirmation', type: :view do
 
       it 'shows the POM has been removed and omits the reallocate link' do
         expect(rendered).to include('Source Pom has no more cases and has been removed from this service.')
-        expect(page).not_to have_link('Reallocate cases now')
+        expect(page).to have_no_link('Reallocate cases now')
         expect(page).to have_link('Back to staff list')
       end
     end
@@ -195,7 +195,7 @@ RSpec.describe 'reallocations/confirmation', type: :view do
     end
 
     it 'does not show the "Update sent" section' do
-      expect(page).not_to have_css('h2', text: 'Update sent')
+      expect(page).to have_no_css('h2', text: 'Update sent')
     end
 
     it 'shows the error summary with all failed cases' do

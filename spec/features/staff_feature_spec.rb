@@ -250,10 +250,10 @@ feature "staff pages" do
     end
 
     it 'shows the POM staff page' do
-      expect(page).to have_content("Manage your staff")
-      expect(page).to have_content("Probation POMs")
-      expect(page).to have_content("Prison POMs")
-      expect(page).to have_content("Away from work")
+      expect(page).to have_text("Manage your staff")
+      expect(page).to have_text("Probation POMs")
+      expect(page).to have_text("Prison POMs")
+      expect(page).to have_text("Away from work")
     end
 
     it "can display active probation POMs case mix" do
@@ -262,8 +262,8 @@ feature "staff pages" do
       within pom_row do
         cell = find('td[aria-label="POM and working pattern"]')
 
-        expect(cell).to have_content(poms.first.full_name_ordered)
-        expect(cell).to have_content('Part time – 2.5 days')
+        expect(cell).to have_text(poms.first.full_name_ordered)
+        expect(cell).to have_text('Part time – 2.5 days')
 
         within ".case-mix-bar" do
           expect(page).to have_css(".case-mix__tier_a", text: '2')
@@ -283,8 +283,8 @@ feature "staff pages" do
       within pom_row do
         cell = find('td[aria-label="POM and working pattern"]')
 
-        expect(cell).to have_content(poms.last.full_name_ordered)
-        expect(cell).to have_content('Full time')
+        expect(cell).to have_text(poms.last.full_name_ordered)
+        expect(cell).to have_text('Full time')
 
         within ".case-mix-bar" do
           expect(page).to have_css(".case-mix__tier_c", text: '1')
@@ -302,10 +302,10 @@ feature "staff pages" do
       click_on('Away from work')
 
       within('#inactive_poms') do
-        expect(page).to have_content('POM')
-        expect(page).to have_content('POM type')
-        expect(page).to have_content('Total cases')
-        expect(page).to have_content(prison_poms.first.full_name_ordered)
+        expect(page).to have_text('POM')
+        expect(page).to have_text('POM type')
+        expect(page).to have_text('Total cases')
+        expect(page).to have_text(prison_poms.first.full_name_ordered)
       end
     end
 
@@ -315,8 +315,8 @@ feature "staff pages" do
         click_link 'Janine Smith'
       end
 
-      expect(page).to have_content('Working pattern')
-      expect(page).to have_content('Status')
+      expect(page).to have_text('Working pattern')
+      expect(page).to have_text('Status')
 
       click_link 'Caseload'
 

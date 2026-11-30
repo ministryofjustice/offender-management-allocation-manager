@@ -48,24 +48,24 @@ feature 'male prisoners summary navigation tabs' do
   it 'shows allocated offenders' do
     visit allocated_prison_prisoners_path(prison.code)
     expect(active_tab).to eq('See allocations (2)')
-    expect(page).to have_content('See allocations (2)')
-    expect(page).to have_content('Make allocations (1)')
-    expect(page).to have_content('Add missing details (3)')
+    expect(page).to have_text('See allocations (2)')
+    expect(page).to have_text('Make allocations (1)')
+    expect(page).to have_text('Add missing details (3)')
   end
 
   it 'shows unallocated offenders' do
     visit unallocated_prison_prisoners_path(prison.code)
     expect(active_tab).to eq('Make allocations (1)')
-    expect(page).to have_content('See allocations (2)')
-    expect(page).to have_content('Make allocations (1)')
-    expect(page).to have_content('Add missing details (3)')
+    expect(page).to have_text('See allocations (2)')
+    expect(page).to have_text('Make allocations (1)')
+    expect(page).to have_text('Add missing details (3)')
   end
 
   it 'shows offenders with missing information' do
     visit missing_information_prison_prisoners_path(prison.code)
     expect(active_tab).to eq('Add missing details (3)')
-    expect(page).to have_content('See allocations (2)')
-    expect(page).to have_content('Make allocations (1)')
-    expect(page).to have_content('Add missing details (3)')
+    expect(page).to have_text('See allocations (2)')
+    expect(page).to have_text('Make allocations (1)')
+    expect(page).to have_text('Add missing details (3)')
   end
 end

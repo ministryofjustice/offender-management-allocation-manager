@@ -25,26 +25,26 @@ describe "POM views their handover caseload" do
     offender_with_upcoming_handover = offender_with_upcoming_handover(offender_records.first, allocated_to: pom, at_prison: prison)
 
     visit upcoming_prison_handovers_path(prison_id: prison.code)
-    expect(page).to have_content("Upcoming handovers (1)")
-    expect(page).to have_content(offender_with_upcoming_handover.nomis_offender_id)
+    expect(page).to have_text("Upcoming handovers (1)")
+    expect(page).to have_text(offender_with_upcoming_handover.nomis_offender_id)
   end
 
   specify 'POM can view in progress handovers' do
     offender_with_in_progress_handover = offender_with_handover_in_progress(offender_records.second, allocated_to: pom, at_prison: prison)
 
     visit in_progress_prison_handovers_path(prison_id: prison.code)
-    expect(page).to have_content("Handovers in progress (1)")
-    expect(page).to have_content(offender_with_in_progress_handover.nomis_offender_id)
+    expect(page).to have_text("Handovers in progress (1)")
+    expect(page).to have_text(offender_with_in_progress_handover.nomis_offender_id)
   end
 
   specify 'POM can handovers with overdue tasks' do
     offender_with_overdue_handover_tasks = offender_with_overdue_handover_tasks(offender_records.second, allocated_to: pom, at_prison: prison)
 
     visit overdue_tasks_prison_handovers_path(prison_id: prison.code)
-    expect(page).to have_content("Handovers in progress (1)")
-    expect(page).to have_content("Overdue tasks (1)")
+    expect(page).to have_text("Handovers in progress (1)")
+    expect(page).to have_text("Overdue tasks (1)")
     within 'tr', text: offender_with_overdue_handover_tasks.nomis_offender_id do
-      expect(page).to have_content('Handover tasks overdue')
+      expect(page).to have_text('Handover tasks overdue')
     end
   end
 
@@ -52,8 +52,8 @@ describe "POM views their handover caseload" do
     offender_with_com_allocation_overdue = offender_in_handover_with_com_allocation_overdue(offender_records.first, allocated_to: pom, at_prison: prison)
 
     visit com_allocation_overdue_prison_handovers_path(prison_id: prison.code)
-    expect(page).to have_content("Handovers in progress (1)")
-    expect(page).to have_content("COM allocation overdue (1)")
-    expect(page).to have_content(offender_with_com_allocation_overdue.nomis_offender_id)
+    expect(page).to have_text("Handovers in progress (1)")
+    expect(page).to have_text("COM allocation overdue (1)")
+    expect(page).to have_text(offender_with_com_allocation_overdue.nomis_offender_id)
   end
 end

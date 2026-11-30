@@ -29,6 +29,6 @@ RSpec.feature 'Active caseload enforcement' do
     visit prison_dashboard_index_path('RSI')
 
     expect(page).to have_current_path(prison_dashboard_index_path('LEI'))
-    expect(page).to have_content('Leeds (HMP) selected')
+    expect(page).to have_text('Leeds (HMP) selected')
   end
 end

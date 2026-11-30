@@ -42,29 +42,25 @@ RSpec.describe 'handover_progress_checklists/edit' do
 
     it 'renders all checkboxes unticked' do
       aggregate_failures do
-        expect(page).not_to have_css('input[name="handover_progress_checklist[reviewed_oasys]"][checked=checked]',
-                                     visible: :all)
+        expect(page).to have_field('handover_progress_checklist[reviewed_oasys]', type: 'checkbox', checked: false, visible: :all)
 
-        expect(page).not_to have_css('input[name="handover_progress_checklist[contacted_com]"][checked=checked]',
-                                     visible: :all)
+        expect(page).to have_field('handover_progress_checklist[contacted_com]', type: 'checkbox', checked: false, visible: :all)
 
-        expect(page).not_to have_css('input[name="handover_progress_checklist[sent_handover_report]"]' \
-                                     '[checked=checked]',
-                                     visible: :all)
+        expect(page).to have_field('handover_progress_checklist[attended_handover_meeting]', type: 'checkbox', checked: false, visible: :all)
       end
     end
 
     it 'shows offender data' do
       aggregate_failures do
-        expect(page).to have_content 'Record handover progress for Offenderfirstname', normalize_ws: true
-        expect(page).to have_content '0 of 3 tasks', normalize_ws: true
-        expect(page).to have_content 'Name: Offenderfirstname Offenderlastname', normalize_ws: true
-        expect(page).to have_content 'COM responsible from 01 Nov 2022', normalize_ws: true
-        expect(page).to have_content 'Date of birth: 20 Feb 1993', normalize_ws: true
-        expect(page).to have_content "Prison number: #{nomis_offender_id}", normalize_ws: true
-        expect(page).to have_content 'COM name: Comfirstname Comlastname', normalize_ws: true
-        expect(page).to have_content 'COM email: comfirstname.comlastname@example.com', normalize_ws: true
-        expect(page).to have_content 'COM responsible from 01 Nov 2022', normalize_ws: true
+        expect(page).to have_text 'Record handover progress for Offenderfirstname', normalize_ws: true
+        expect(page).to have_text '0 of 3 tasks', normalize_ws: true
+        expect(page).to have_text 'Name: Offenderfirstname Offenderlastname', normalize_ws: true
+        expect(page).to have_text 'COM responsible from 01 Nov 2022', normalize_ws: true
+        expect(page).to have_text 'Date of birth: 20 Feb 1993', normalize_ws: true
+        expect(page).to have_text "Prison number: #{nomis_offender_id}", normalize_ws: true
+        expect(page).to have_text 'COM name: Comfirstname Comlastname', normalize_ws: true
+        expect(page).to have_text 'COM email: comfirstname.comlastname@example.com', normalize_ws: true
+        expect(page).to have_text 'COM responsible from 01 Nov 2022', normalize_ws: true
       end
     end
   end
@@ -81,20 +77,17 @@ RSpec.describe 'handover_progress_checklists/edit' do
 
     it 'shows offender data that depends on task completion' do
       aggregate_failures do
-        expect(page).to have_content '3 of 3 tasks', normalize_ws: true
+        expect(page).to have_text '3 of 3 tasks', normalize_ws: true
       end
     end
 
     it 'renders checkboxes correctly' do
       aggregate_failures do
-        expect(page).to have_css('input[name="handover_progress_checklist[reviewed_oasys]"][checked=checked]',
-                                 visible: :all)
+        expect(page).to have_field('handover_progress_checklist[reviewed_oasys]', type: 'checkbox', checked: true, visible: :all)
 
-        expect(page).to have_css('input[name="handover_progress_checklist[contacted_com]"][checked=checked]',
-                                 visible: :all)
+        expect(page).to have_field('handover_progress_checklist[contacted_com]', type: 'checkbox', checked: true, visible: :all)
 
-        expect(page).to have_css('input[name="handover_progress_checklist[attended_handover_meeting]"][checked=checked]',
-                                 visible: :all)
+        expect(page).to have_field('handover_progress_checklist[attended_handover_meeting]', type: 'checkbox', checked: true, visible: :all)
       end
     end
   end
@@ -107,17 +100,14 @@ RSpec.describe 'handover_progress_checklists/edit' do
 
     it 'only renders 2 checkboxes' do
       aggregate_failures do
-        expect(page).to have_css('input[name="handover_progress_checklist[contacted_com]"]',
-                                 visible: :all)
+        expect(page).to have_field('handover_progress_checklist[contacted_com]', type: 'checkbox', visible: :all)
 
-        expect(page).to have_css('input[name="handover_progress_checklist[sent_handover_report]"]',
-                                 visible: :all)
+        expect(page).to have_field('handover_progress_checklist[sent_handover_report]', type: 'checkbox', visible: :all)
       end
     end
 
     it 'does not render reviewed_oasys checkbox' do
-      expect(page).not_to have_css('input[name="handover_progress_checklist[reviewed_oasys]"]',
-                                   visible: :all)
+      expect(page).to have_no_field('handover_progress_checklist[reviewed_oasys]', type: 'checkbox', visible: :all, disabled: :all)
     end
   end
 
@@ -134,11 +124,11 @@ RSpec.describe 'handover_progress_checklists/edit' do
 
       it 'renders only reviewed_oasys and contacted_com checkboxes' do
         aggregate_failures do
-          expect(page).to have_content '0 of 2 tasks', normalize_ws: true
-          expect(page).to have_css('input[name="handover_progress_checklist[reviewed_oasys]"]', visible: :all)
-          expect(page).to have_css('input[name="handover_progress_checklist[contacted_com]"]', visible: :all)
-          expect(page).not_to have_css('input[name="handover_progress_checklist[attended_handover_meeting]"]', visible: :all)
-          expect(page).not_to have_css('input[name="handover_progress_checklist[sent_handover_report]"]', visible: :all)
+          expect(page).to have_text '0 of 2 tasks', normalize_ws: true
+          expect(page).to have_field('handover_progress_checklist[reviewed_oasys]', type: 'checkbox', visible: :all)
+          expect(page).to have_field('handover_progress_checklist[contacted_com]', type: 'checkbox', visible: :all)
+          expect(page).to have_no_field('handover_progress_checklist[attended_handover_meeting]', type: 'checkbox', visible: :all, disabled: :all)
+          expect(page).to have_no_field('handover_progress_checklist[sent_handover_report]', type: 'checkbox', visible: :all, disabled: :all)
         end
       end
     end
@@ -151,11 +141,11 @@ RSpec.describe 'handover_progress_checklists/edit' do
 
       it 'still renders the standard checkboxes unchanged' do
         aggregate_failures do
-          expect(page).to have_content '0 of 2 tasks', normalize_ws: true
-          expect(page).to have_css('input[name="handover_progress_checklist[contacted_com]"]', visible: :all)
-          expect(page).to have_css('input[name="handover_progress_checklist[sent_handover_report]"]', visible: :all)
-          expect(page).not_to have_css('input[name="handover_progress_checklist[reviewed_oasys]"]', visible: :all)
-          expect(page).not_to have_css('input[name="handover_progress_checklist[attended_handover_meeting]"]', visible: :all)
+          expect(page).to have_text '0 of 2 tasks', normalize_ws: true
+          expect(page).to have_field('handover_progress_checklist[contacted_com]', type: 'checkbox', visible: :all)
+          expect(page).to have_field('handover_progress_checklist[sent_handover_report]', type: 'checkbox', visible: :all)
+          expect(page).to have_no_field('handover_progress_checklist[reviewed_oasys]', type: 'checkbox', visible: :all, disabled: :all)
+          expect(page).to have_no_field('handover_progress_checklist[attended_handover_meeting]', type: 'checkbox', visible: :all, disabled: :all)
         end
       end
     end

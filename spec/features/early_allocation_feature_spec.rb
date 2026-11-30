@@ -32,7 +32,7 @@ feature "early allocation", type: :feature do
     allow(RecalculateHandoverDateJob).to receive(:perform_later)
 
     # assert that our setup created a caseload record
-    expect(page.text).to have_content('Your cases (1)')
+    expect(page.text).to have_text('Your cases (1)')
   end
 
   context 'with switch' do
@@ -45,7 +45,7 @@ feature "early allocation", type: :feature do
 
       it 'shows the section' do
         find('#all-cases .govuk-table').click_link offender_name
-        expect(page).to have_content 'Early allocation referral'
+        expect(page).to have_text 'Early allocation referral'
       end
     end
 
@@ -54,11 +54,11 @@ feature "early allocation", type: :feature do
         find('#all-cases .govuk-table').click_link offender_name
 
         # Prisoner profile page
-        expect(page).to have_content 'Early allocation referral'
+        expect(page).to have_text 'Early allocation referral'
         click_link 'Start assessment'
 
         # Early Allocation start page
-        expect(page).to have_content 'Early allocation assessment'
+        expect(page).to have_text 'Early allocation assessment'
         # expect(page).to have_content 'This case has no saved assessments.'
         displays_prisoner_information_in_side_panel
         click_link 'Start new assessment'
@@ -109,7 +109,7 @@ feature "early allocation", type: :feature do
             expect {
               displays_prisoner_information_in_side_panel
               click_button 'Continue'
-              expect(page).not_to have_css('.govuk-error-message')
+              expect(page).to have_no_css('.govuk-error-message')
               # selecting any one of these as 'Yes' means that we progress to assessment complete (Yes)
               expect(page).to have_text('The community probation team will take responsibility')
               expect(page).to have_text('A new handover date will be calculated automatically')
@@ -129,7 +129,7 @@ feature "early allocation", type: :feature do
 
           scenario 'displaying the PDF' do
             click_button 'Continue'
-            expect(page).not_to have_css('.govuk-error-message')
+            expect(page).to have_no_css('.govuk-error-message')
             # selecting any one of these as 'Yes' means that we progress to assessment complete (Yes)
             expect(page).to have_text('The community probation team will take responsibility')
             click_link 'Save completed assessment (pdf)'
@@ -169,12 +169,12 @@ feature "early allocation", type: :feature do
           end
 
           context 'with discretionary path' do
-            let(:early_allocation_state) { page.find('#early-allocation-badge') }
+            let(:early_allocation_state) { page.find_by_id('early-allocation-badge') }
 
             before do
               discretionary_discretionary_answers
               click_button 'Continue'
-              expect(page).not_to have_text 'The community probation team will make a decision'
+              expect(page).to have_no_text 'The community probation team will make a decision'
               displays_prisoner_information_in_side_panel
               # Last prompt before end of journey
               expect(page).to have_text 'Why are you referring this case for early allocation to the community?'
@@ -206,7 +206,7 @@ feature "early allocation", type: :feature do
             scenario 'completing the journey' do
               # Profile page
               click_link 'Return to prisoner page'
-              expect(page).to have_content 'Discretionary - the community probation team will make a decision'
+              expect(page).to have_text 'Discretionary - the community probation team will make a decision'
               click_link 'Record community decision'
 
               # 'Record community decision' page
@@ -316,7 +316,7 @@ feature "early allocation", type: :feature do
           end
 
           it 'does not have a re-assess link' do
-            expect(page).not_to have_link 'Check and reassess'
+            expect(page).to have_no_link 'Check and reassess'
           end
         end
 
@@ -368,7 +368,7 @@ feature "early allocation", type: :feature do
           end
 
           # Early Allocation start page
-          expect(page).not_to have_content 'This case has no saved assessments.'
+          expect(page).to have_no_text 'This case has no saved assessments.'
           displays_prisoner_information_in_side_panel
           click_link 'Start new assessment'
         end
@@ -383,7 +383,7 @@ feature "early allocation", type: :feature do
         it 'can do discretionary' do
           eligible_discretionary_answers
           click_button 'Continue'
-          expect(page).not_to have_css('.govuk-error-message')
+          expect(page).to have_no_css('.govuk-error-message')
         end
       end
 
@@ -415,19 +415,19 @@ feature "early allocation", type: :feature do
         it 'displays a list of previous assessments' do
           table_rows = page.all('#saved_assessments > tbody > tr')
 
-          expect(page).to have_content 'View saved assessments'
+          expect(page).to have_text 'View saved assessments'
 
           # Expect 3 rows in the table
           expect(table_rows.count).to eq(3)
 
           # 1. Discretionary (most recent)
-          expect(table_rows[0]).to have_content 'Discretionary - assessment not sent to the community probation team'
+          expect(table_rows[0]).to have_text 'Discretionary - assessment not sent to the community probation team'
 
           # 2. Eligible
-          expect(table_rows[1]).to have_content 'Eligible - assessment not sent to the community probation team'
+          expect(table_rows[1]).to have_text 'Eligible - assessment not sent to the community probation team'
 
           # 3. Not eligible (oldest)
-          expect(table_rows[2]).to have_content 'Not eligible'
+          expect(table_rows[2]).to have_text 'Not eligible'
         end
 
         describe 'clicking "View" on a previous assessment' do
@@ -438,9 +438,9 @@ feature "early allocation", type: :feature do
             end
 
             # We're on the 'View' page
-            expect(page).to have_content 'View previous early allocation assessment'
-            expect(page).to have_content 3.days.ago.to_date.to_fs(:rfc822)
-            expect(page).to have_content 'Eligible - assessment not sent to the community probation team'
+            expect(page).to have_text 'View previous early allocation assessment'
+            expect(page).to have_text 3.days.ago.to_date.to_fs(:rfc822)
+            expect(page).to have_text 'Eligible - assessment not sent to the community probation team'
           end
         end
       end
@@ -491,8 +491,8 @@ feature "early allocation", type: :feature do
 
   def displays_prisoner_information_in_side_panel
     expect(page).to have_text('Prisoner information')
-    expect(page).to have_selector('p#prisoner-name', text: offender_name)
-    expect(page).to have_selector('p#date-of-birth', text: '06 Jan 1980')
-    expect(page).to have_selector('p#nomis-number', text: nomis_offender_id)
+    expect(page).to have_css('p#prisoner-name', text: offender_name)
+    expect(page).to have_css('p#date-of-birth', text: '06 Jan 1980')
+    expect(page).to have_css('p#nomis-number', text: nomis_offender_id)
   end
 end

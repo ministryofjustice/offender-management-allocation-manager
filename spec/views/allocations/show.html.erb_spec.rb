@@ -104,11 +104,11 @@ RSpec.describe "allocations/show", type: :view do
       before { render }
 
       it 'does not show a Change link on the tier row' do
-        expect(page.at_css('tr#tier-row')).not_to have_text('Change')
+        expect(page.at_css('tr#tier-row')).to have_no_text('Change')
       end
 
       it 'does not show a Change link on the service provider row' do
-        expect(page.at_css('tr#service-provider-row')).not_to have_text('Change')
+        expect(page.at_css('tr#service-provider-row')).to have_no_text('Change')
       end
     end
 
@@ -152,7 +152,7 @@ RSpec.describe "allocations/show", type: :view do
       before { render }
 
       it 'has a stand-alone link to create a VLO' do
-        expect(page).to have_content('Add new VLO contact')
+        expect(page).to have_text('Add new VLO contact')
       end
     end
 
@@ -163,7 +163,7 @@ RSpec.describe "allocations/show", type: :view do
         before { render }
 
         it 'displays no VLOs' do
-          expect(page).not_to have_content('Victim liaison officer name')
+          expect(page).to have_no_text('Victim liaison officer name')
         end
 
         it 'has a message containing a link to create a VLO' do
@@ -171,7 +171,7 @@ RSpec.describe "allocations/show", type: :view do
         end
 
         it 'has no stand-alone link to create a VLO' do
-          expect(page).not_to have_content('Add new VLO contact')
+          expect(page).to have_no_text('Add new VLO contact')
         end
       end
 
@@ -182,15 +182,15 @@ RSpec.describe "allocations/show", type: :view do
         end
 
         it 'displays the VLO' do
-          expect(page).to have_content('Victim liaison officer name')
+          expect(page).to have_text('Victim liaison officer name')
         end
 
         it 'has no message containing a link to create a VLO' do
-          expect(page).not_to have_css('a', text: 'add it to this service')
+          expect(page).to have_no_css('a', text: 'add it to this service')
         end
 
         it 'has a stand-alone link to create a VLO' do
-          expect(page).to have_content('Add new VLO contact')
+          expect(page).to have_text('Add new VLO contact')
         end
       end
     end

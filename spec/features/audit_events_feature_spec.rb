@@ -13,9 +13,9 @@ RSpec.describe 'Audit events' do
                         tags: ['test', 'event1'],
                         data: { 'event_data' => '1' }
       visit manage_audit_events_path
-      expect(page).to have_content 'X1111XX'
-      expect(page).to have_content 'testevent1'
-      expect(page).to have_content(:all, 'event_data')
+      expect(page).to have_text 'X1111XX'
+      expect(page).to have_text 'testevent1'
+      expect(page).to have_text(:all, 'event_data')
     end
 
     it 'submits a search and preserves the filters through pagination', aggregate_failures: true do
@@ -31,15 +31,15 @@ RSpec.describe 'Audit events' do
       visit manage_audit_events_path
       fill_in 'tags', with: " test, tag1\n"
       click_on 'Search'
-      expect(page).to have_content 'X1111XX'
-      expect(page).not_to have_content 'X1111YY'
-      expect(page).to have_content 'tag1'
-      expect(page).not_to have_content 'tag2'
+      expect(page).to have_text 'X1111XX'
+      expect(page).to have_no_text 'X1111YY'
+      expect(page).to have_text 'tag1'
+      expect(page).to have_no_text 'tag2'
 
       click_link 'Next', match: :first
       expect(page).to have_current_path(search_manage_audit_events_path, ignore_query: true)
-      expect(page).to have_content 'X1111XX'
-      expect(page).not_to have_content 'X1111YY'
+      expect(page).to have_text 'X1111XX'
+      expect(page).to have_no_text 'X1111YY'
       expect(page).to have_field('tags', with: 'test tag1')
 
       click_link 'Reset filters'
@@ -47,8 +47,8 @@ RSpec.describe 'Audit events' do
       expect(page).to have_field('nomis_offender_id', with: '')
       expect(page).to have_field('tags', with: '')
       expect(page).to have_field('whodunnit', with: '')
-      expect(page).to have_content 'Most recent events'
-      expect(page).to have_content 'X1111YY'
+      expect(page).to have_text 'Most recent events'
+      expect(page).to have_text 'X1111YY'
     end
   end
 end

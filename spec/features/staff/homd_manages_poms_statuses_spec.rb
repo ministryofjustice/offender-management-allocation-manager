@@ -25,8 +25,8 @@ describe 'HOMD manages POMS statuses' do
 
     # Then I see the POM in the active staff section
     visit prison_poms_path(prison)
-    within('section', text: 'Away from work') { expect(page).not_to have_content('Anette Pomme') }
-    within('section', text: 'Prison POMs') { expect(page).to have_content('Anette Pomme') }
+    within('section', text: 'Away from work') { expect(page).to have_no_text('Anette Pomme') }
+    within('section', text: 'Prison POMs') { expect(page).to have_text('Anette Pomme') }
   end
 
   specify 'HOMD making POM inactive redirects to reallocation journey' do
@@ -48,7 +48,7 @@ describe 'HOMD manages POMS statuses' do
     click_on 'Save'
 
     # Then I am redirected to the reallocation journey
-    expect(page).to have_content('Reallocate')
+    expect(page).to have_text('Reallocate')
   end
 
   context 'when selecting "No longer at prison"' do
@@ -71,12 +71,12 @@ describe 'HOMD manages POMS statuses' do
 
       navigate_to_confirm_delete
 
-      expect(page).to have_content("Are you sure you want to remove Anette Pomme from this service?")
+      expect(page).to have_text("Are you sure you want to remove Anette Pomme from this service?")
 
       choose 'Yes'
       click_on 'Continue'
 
-      expect(page).to have_content('Reallocate')
+      expect(page).to have_text('Reallocate')
       expect(PomDetail.find_by(nomis_staff_id: 1234).status).to eq('deleted')
     end
 
@@ -86,7 +86,7 @@ describe 'HOMD manages POMS statuses' do
       choose 'No'
       click_on 'Continue'
 
-      expect(page).to have_content('Edit profile')
+      expect(page).to have_text('Edit profile')
       expect(PomDetail.find_by(nomis_staff_id: 1234).status).to eq('active')
     end
   end
@@ -102,10 +102,10 @@ describe 'HOMD manages POMS statuses' do
 
     # Then I see the deleted option
     within('fieldset', text: 'Select status') do
-      expect(page).to have_content('Available for new cases')
-      expect(page).to have_content('Unavailable for new cases')
-      expect(page).to have_content('Away from work')
-      expect(page).to have_content("No longer at #{prison.name}")
+      expect(page).to have_text('Available for new cases')
+      expect(page).to have_text('Unavailable for new cases')
+      expect(page).to have_text('Away from work')
+      expect(page).to have_text("No longer at #{prison.name}")
     end
   end
 
@@ -122,7 +122,7 @@ describe 'HOMD manages POMS statuses' do
 
     # Then they appear in the away from work section
     visit prison_poms_path(prison)
-    within('section', text: 'Away from work') { expect(page).to have_content('Anette Pomme') }
-    within('section', text: 'Prison POMs') { expect(page).not_to have_content('Anette Pomme') }
+    within('section', text: 'Away from work') { expect(page).to have_text('Anette Pomme') }
+    within('section', text: 'Prison POMs') { expect(page).to have_no_text('Anette Pomme') }
   end
 end

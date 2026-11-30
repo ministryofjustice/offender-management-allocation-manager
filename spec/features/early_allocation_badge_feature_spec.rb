@@ -39,7 +39,7 @@ feature 'early allocation badges' do
         let(:early_allocation) { build(:early_allocation, :pre_window, :discretionary, created_at: allocation_date) }
 
         it 'shows the right badge' do
-          expect(page).to have_content notes_badge
+          expect(page).to have_text notes_badge
         end
       end
 
@@ -47,7 +47,7 @@ feature 'early allocation badges' do
         let(:early_allocation) { build(:early_allocation, :pre_window, :eligible, created_at: allocation_date) }
 
         it 'shows the right badge' do
-          expect(page).to have_content notes_badge
+          expect(page).to have_text notes_badge
         end
       end
     end
@@ -60,7 +60,7 @@ feature 'early allocation badges' do
         let(:early_allocation) { build(:early_allocation, :pre_window, :discretionary, created_at: allocation_date) }
 
         it 'doesnt show a badge' do
-          expect(page).not_to have_content notes_badge
+          expect(page).to have_no_text notes_badge
         end
       end
 
@@ -68,7 +68,7 @@ feature 'early allocation badges' do
         let(:early_allocation) { build(:early_allocation, :pre_window, :eligible, created_at: allocation_date) }
 
         it 'doesnt show a badge' do
-          expect(page).not_to have_content notes_badge
+          expect(page).to have_no_text notes_badge
         end
       end
     end
@@ -86,7 +86,7 @@ feature 'early allocation badges' do
         let(:early_allocation) { build(:early_allocation, :discretionary_declined, created_at: allocation_date) }
 
         it 'shows notes' do
-          expect(page).to have_content notes_badge
+          expect(page).to have_text notes_badge
         end
       end
 
@@ -94,7 +94,7 @@ feature 'early allocation badges' do
         let(:early_allocation) { build(:early_allocation, :discretionary, created_at: allocation_date) }
 
         it 'shows active' do
-          expect(page).to have_content active_badge
+          expect(page).to have_text active_badge
         end
       end
 
@@ -102,7 +102,7 @@ feature 'early allocation badges' do
         let(:early_allocation) { build(:early_allocation, :discretionary_accepted, created_at: allocation_date) }
 
         it 'shows approved' do
-          expect(page).to have_content approved_badge
+          expect(page).to have_text approved_badge
         end
       end
 
@@ -110,7 +110,7 @@ feature 'early allocation badges' do
         let(:early_allocation) { build(:early_allocation, :eligible, created_at: allocation_date) }
 
         it 'shows approved' do
-          expect(page).to have_content approved_badge
+          expect(page).to have_text approved_badge
         end
       end
     end
@@ -124,7 +124,7 @@ feature 'early allocation badges' do
         let(:early_allocation) { build(:early_allocation, :discretionary_declined, created_at: allocation_date) }
 
         it 'doesnt display a badge' do
-          expect(page).not_to have_content notes_badge
+          expect(page).to have_no_text notes_badge
         end
       end
 
@@ -132,7 +132,7 @@ feature 'early allocation badges' do
         let(:early_allocation) { build(:early_allocation, :discretionary, created_at: allocation_date) }
 
         it 'doesnt display a badge' do
-          expect(page).not_to have_content active_badge
+          expect(page).to have_no_text active_badge
         end
       end
 
@@ -140,7 +140,7 @@ feature 'early allocation badges' do
         let(:early_allocation) { build(:early_allocation, :discretionary_accepted, created_at: allocation_date) }
 
         it 'doesnt display a badge' do
-          expect(page).not_to have_content approved_badge
+          expect(page).to have_no_text approved_badge
         end
       end
 
@@ -148,7 +148,7 @@ feature 'early allocation badges' do
         let(:early_allocation) { build(:early_allocation, :eligible, created_at: allocation_date) }
 
         it 'doesnt display a badge' do
-          expect(page).not_to have_content notes_badge
+          expect(page).to have_no_text notes_badge
         end
       end
     end

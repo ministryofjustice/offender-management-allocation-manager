@@ -12,25 +12,25 @@ feature 'Errors' do
     it "handles missing pages (nonexistent path)" do
       visit "/foobar"
       expect(page).to have_http_status(:not_found)
-      expect(page).to have_content('Page not found')
+      expect(page).to have_text('Page not found')
     end
 
     it "handles missing pages" do
       visit "/404"
       expect(page).to have_http_status(:not_found)
-      expect(page).to have_content('Page not found')
+      expect(page).to have_text('Page not found')
     end
 
     it "handles unauthorized access" do
       visit "/401"
       expect(page).to have_http_status(:unauthorized)
-      expect(page).to have_content('You do not have permission to access this')
+      expect(page).to have_text('You do not have permission to access this')
     end
 
     it "handles errors" do
       visit "/500"
       expect(page).to have_http_status(:error)
-      expect(page).to have_content('Sorry, there is a problem with the POM caseload service')
+      expect(page).to have_text('Sorry, there is a problem with the POM caseload service')
     end
   end
 
@@ -42,25 +42,25 @@ feature 'Errors' do
     it "handles missing pages (nonexistent path)" do
       visit "/foobar"
       expect(page).to have_http_status(:not_found)
-      expect(page).to have_content('Page not found')
+      expect(page).to have_text('Page not found')
     end
 
     it "handles missing pages" do
       visit "/404"
       expect(page).to have_http_status(:not_found)
-      expect(page).to have_content('Page not found')
+      expect(page).to have_text('Page not found')
     end
 
     it "handles unauthorized access" do
       visit "/401"
       expect(page).to have_http_status(:unauthorized)
-      expect(page).to have_content('You do not have permission to access this')
+      expect(page).to have_text('You do not have permission to access this')
     end
 
     it "handles errors" do
       visit "/500"
       expect(page).to have_http_status(:error)
-      expect(page).to have_content('Sorry, there is a problem with the POM caseload service')
+      expect(page).to have_text('Sorry, there is a problem with the POM caseload service')
     end
   end
 end

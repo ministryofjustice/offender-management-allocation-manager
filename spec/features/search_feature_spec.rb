@@ -35,8 +35,8 @@ feature 'Search for offenders' do
     # Offender with case information is linked
     expect(page).to have_link('Mccoy, California', href: prison_prisoner_review_case_details_path(prison_code, 'T0000AA'))
     # Offenders without case information are shown as plain text
-    expect(page).not_to have_link('Agnes, Cally')
-    expect(page).to have_content('Agnes, Cally')
+    expect(page).to have_no_link('Agnes, Cally')
+    expect(page).to have_text('Agnes, Cally')
   end
 
   it 'Can search from the Allocations summary page' do
@@ -74,7 +74,7 @@ feature 'Search for offenders' do
     expect(page).to have_css('.govuk-error-message', text: 'Enter at least 3 characters')
     expect(page).to have_css('h1', text: '0 results for ‘Ja’')
     expect(page).to have_field('Find a case', with: 'Ja')
-    expect(page).to have_content('Search again')
+    expect(page).to have_text('Search again')
     expect(page).to have_no_css('[aria-label="Prisoner name"]')
   end
 end
