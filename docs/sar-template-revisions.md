@@ -94,8 +94,8 @@ Revision numbers start with the first template served by this app.
 | Revision | Status | Origin |
 | --- | --- | --- |
 | `v1-r0` | Retired | [#2832](https://github.com/ministryofjustice/offender-management-allocation-manager/pull/2832) moved the template from the SAR HTML renderer into this service. |
-| `v1-r1` | Active | [#2942](https://github.com/ministryofjustice/offender-management-allocation-manager/pull/2942) removed the calculated early allocation status section, its payload field and its database table. |
-| [`v1-r2`](../config/templates/v1-r2_sar_template.mustache) | Staging | Adds a review indicator, primary POM review date and recommendation at review to allocation history. The indicator is based on whether the review date is present. It shares the v1 payload with `v1-r1`. |
+| `v1-r1` | Superseded | [#2942](https://github.com/ministryofjustice/offender-management-allocation-manager/pull/2942) removed the calculated early allocation status section, its payload field and its database table. |
+| `v1-r2` | [Active](../config/templates/v1-r2_sar_template.mustache) | Adds a review indicator, primary POM review date and recommendation at review to allocation history. It shares the v1 payload with `v1-r1`. |
 
 The retired template is not selectable via `SAR_REPORT_VERSION` and should not
 be paired with the current payload.

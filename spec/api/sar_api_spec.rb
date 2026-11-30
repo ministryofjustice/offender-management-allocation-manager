@@ -2,7 +2,7 @@ require 'swagger_helper'
 
 describe 'SAR API' do
   before do
-    allow(Rails.application.config.x).to receive(:sar_report_version).and_return('v1-r1')
+    allow(Rails.application.config.x).to receive(:sar_report_version).and_return('v1-r2')
   end
 
   let(:Authorization) { 'Bearer TEST_TOKEN' }
@@ -239,7 +239,7 @@ describe 'SAR API' do
 
             expect(response).to have_http_status(:ok)
             expect(Rails.logger).to have_received(:info).with(
-              'event=subject_access_request_success,status=200,prn=A1111AA,from_date=2026-11-01,to_date=2026-11-17,version=v1-r1'
+              'event=subject_access_request_success,status=200,prn=A1111AA,from_date=2026-11-01,to_date=2026-11-17,version=v1-r2'
             ).once
           end
 
@@ -248,7 +248,7 @@ describe 'SAR API' do
 
             expect(response).to have_http_status(:ok)
             expect(Rails.logger).to have_received(:info).with(
-              "event=subject_access_request_success,status=200,prn=A1111AA,from_date=,to_date=#{Time.zone.today},version=v1-r1"
+              "event=subject_access_request_success,status=200,prn=A1111AA,from_date=,to_date=#{Time.zone.today},version=v1-r2"
             ).once
           end
         end
