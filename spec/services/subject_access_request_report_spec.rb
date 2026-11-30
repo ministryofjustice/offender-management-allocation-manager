@@ -4,7 +4,7 @@ require 'rails_helper'
 
 RSpec.describe SubjectAccessRequestReport do
   before do
-    allow(Rails.application.config.x).to receive(:sar_report_version).and_return('v1-r1')
+    allow(Rails.application.config.x).to receive(:sar_report_version).and_return('v1-r2')
   end
 
   describe 'DB schema change guard' do

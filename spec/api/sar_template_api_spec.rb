@@ -4,10 +4,10 @@ require 'swagger_helper'
 
 describe 'SAR template API' do
   let(:Authorization) { 'Bearer TEST_TOKEN' }
-  let(:template_path) { Rails.root.join('config/templates/v1-r1_sar_template.mustache') }
+  let(:template_path) { Rails.root.join('config/templates/v1-r2_sar_template.mustache') }
 
   before do
-    allow(Rails.application.config.x).to receive(:sar_report_version).and_return('v1-r1')
+    allow(Rails.application.config.x).to receive(:sar_report_version).and_return('v1-r2')
   end
 
   path '/subject-access-request/template' do
