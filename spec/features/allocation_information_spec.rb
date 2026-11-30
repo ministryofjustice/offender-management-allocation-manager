@@ -2,195 +2,94 @@
 
 require "rails_helper"
 
-feature "view an offender's allocation information", flaky: true do
-  let!(:probation_officer_nomis_staff_id) { 485_636 }
-  let!(:nomis_offender_id_with_keyworker) { 'G6951VK' }
-  let!(:nomis_offender_id_without_keyworker) { 'G8859UP' }
-  let!(:allocated_at_tier) { 'A' }
-  let!(:prison) { create(:prison) }
-  let!(:recommended_pom_type) { 'probation' }
-  let!(:pom_detail) do
-    PomDetail.create(
-      nomis_staff_id: probation_officer_nomis_staff_id,
-      prison_code: prison.code,
-      working_pattern: 1.0,
-      status: 'Active'
-    )
-  end
-  let(:offender_no) { "G4273GI" }
+feature "view an offender's allocation information" do
+  let(:prison) { create(:prison, code: 'LEI') }
+  let(:pom) { build(:pom, :probation_officer, staffId: 485_636, firstName: 'Test', lastName: 'Probationpom') }
+  let(:offender_no) { 'G4273GI' }
+  let(:offender) { build(:stubbed_offender, nomis_id: offender_no, first_name: 'Testfirst', last_name: 'Testoffender', responsibility:) }
+  let(:responsibility) { :pom }
 
   before do
-    signin_spo_user
-  end
-
-  context 'when offender does not have a key worker assigned' do
-    before do
-      create(:case_information, offender: build(:offender, nomis_offender_id: nomis_offender_id_without_keyworker))
-      create(
-        :allocation_history,
-        nomis_offender_id: nomis_offender_id_without_keyworker,
-        primary_pom_nomis_id: probation_officer_nomis_staff_id,
-        prison: prison
-      )
-    end
-
-    it "displays 'Data not available'", flaky: true do
-      visit prison_prisoner_allocation_path('LEI', prisoner_id: nomis_offender_id_without_keyworker)
-
-      expect(page).to have_css('h1', text: 'Allocation information')
-
-      # Prisoner
-      expect(page).to have_css('.govuk-table__cell', text: "Alfew, Ef'Liaico")
-      # Pom
-      expect(page).to have_css('.govuk-table__cell', text: 'Duckett, Jenny')
-      # Keyworker
-      expect(page).to have_css('.govuk-table__cell', text: 'Data not available')
-    end
-  end
-
-  context 'when an NPS, Determinate, English offender has a key worker assigned' do
-    context 'when the offender has over 10 months left to serve' do
-      before do
-        create(:case_information, :english, offender: build(:offender, nomis_offender_id: offender_no), enhanced_resourcing: true, tier: 'A')
-        create(
-          :allocation_history,
-          nomis_offender_id: offender_no,
-          primary_pom_nomis_id: probation_officer_nomis_staff_id,
-          prison: prison,
-          recommended_pom_type: recommended_pom_type
-        )
-
-        stub_api_calls_for_prison_allocation_path(sentence_start_date: (Time.zone.today - 4.months),
-                                                  conditional_release_date: (Time.zone.today + 7.months),
-                                                  automatic_release_date: (Time.zone.today + 7.months),
-                                                  hdced: (Time.zone.today + 7.months))
-
-        visit prison_prisoner_allocation_path('LEI', prisoner_id: offender_no)
-      end
-
-      it "displays a POM as responsible" do
-        expect(page).to have_content('Responsible')
-      end
-
-      it "displays the case owner as custody" do
-        expect(page).to have_css('.govuk-table__cell', text: 'Responsible')
-      end
-
-      it "displays a badge" do
-        expect(page).to have_css('#prisoner-case-type', text: 'Determinate')
-      end
-    end
-
-    context 'when the offender has less than 10 months left to serve' do
-      before do
-        create(:case_information, offender: build(:offender, nomis_offender_id: offender_no))
-        create(
-          :allocation_history,
-          nomis_offender_id: offender_no,
-          primary_pom_nomis_id: probation_officer_nomis_staff_id,
-          prison: prison,
-          allocated_at_tier: allocated_at_tier,
-          recommended_pom_type: recommended_pom_type
-        )
-
-        stub_api_calls_for_prison_allocation_path(sentence_start_date: "2020-01-01",
-                                                  conditional_release_date: "2020-06-02",
-                                                  automatic_release_date: "2020-06-02",
-                                                  hdced: "2020-06-02")
-
-        visit prison_prisoner_allocation_path('LEI', prisoner_id: offender_no)
-      end
-
-      it "displays a POM as supporting if the offender has less than 10 months left to serve" do
-        expect(page).to have_content('Supporting')
-      end
-
-      it "displays the case owner as community" do
-        expect(page).to have_css('.govuk-table__cell', text: 'Community')
-      end
-    end
-  end
-
-  context 'when Offender has a key worker assigned' do
-    before do
-      create(:case_information, offender: build(:offender, nomis_offender_id: nomis_offender_id_with_keyworker))
-      create(
-        :allocation_history,
-        nomis_offender_id: nomis_offender_id_with_keyworker,
-        primary_pom_nomis_id: probation_officer_nomis_staff_id,
-        prison: prison,
-        allocated_at_tier: allocated_at_tier,
-        recommended_pom_type: recommended_pom_type
-      )
-    end
-
-    before do
-      stub_api_calls_for_prison_allocation_path(sentence_start_date: "2020-01-01",
-                                                conditional_release_date: "2020-06-02",
-                                                automatic_release_date: "2020-06-02",
-                                                hdced: "2020-06-02")
-      visit prison_prisoner_allocation_path('LEI', prisoner_id: nomis_offender_id_with_keyworker)
-    end
-
-    let(:offender_no) { nomis_offender_id_with_keyworker }
-
-    it "displays the Key Worker's details" do
-      expect(page).to have_css('h1', text: 'Allocation information')
-
-      # Pom
-      expect(page).to have_css('.govuk-table__cell', text: 'Duckett, Jenny')
-      # Keyworker
-      expect(page).to have_css('.govuk-table__cell', text: 'Bull, Dom')
-    end
-
-    it "displays a link to the prisoner's New Nomis profile" do
-      expect(page).to have_css('.govuk-table__cell', text: 'View DPS Profile')
-      expect(find_link('View DPS Profile')[:target]).to eq('_blank')
-      expect(find_link('View DPS Profile')[:href]).to include("offenders/#{nomis_offender_id_with_keyworker}/quick-look")
-    end
-
-    it 'displays a link to allocate a co-worker' do
-      table_row = page.find(:css, 'tr.govuk-table__row', text: 'Co-working POM')
-
-      within table_row do
-        expect(page).to have_link('Allocate',
-                                  href: prison_prisoner_review_case_details_path('LEI', nomis_offender_id_with_keyworker, coworking: true))
-        expect(page).to have_content('Co-working POM N/A')
-      end
-    end
-
-    it 'displays a link to the allocation history' do
-      table_row = page.find(:css, 'tr.govuk-table__row', text: 'Allocation history')
-
-      within table_row do
-        expect(page).to have_link('View')
-        expect(page).to have_content("POM allocated - #{Time.zone.now.strftime('%d/%m/%Y')}")
-      end
-    end
-  end
-
-private
-
-  def stub_api_calls_for_prison_allocation_path(sentence_start_date:, conditional_release_date:, automatic_release_date:, hdced:)
-    stub_request(:post, "#{ApiHelper::AUTH_HOST}/auth/oauth/token?grant_type=client_credentials")
-            .to_return(body: {}.to_json)
-
-    stub_user('MOIC_POM', 1)
-    stub_pom_emails(1, [])
+    stub_signin_spo(build(:homd), [prison.code])
+    stub_onboarded_poms(prison, [pom])
+    stub_offenders_for_prison(prison.code, [offender])
+    @allocation = create(:allocation_history, nomis_offender_id: offender_no, primary_pom_nomis_id: pom.staff_id,
+                                              primary_pom_name: pom.full_name_ordered, prison: prison.code)
     stub_keyworker(offender_no)
+  end
 
-    stub_offender(build(:nomis_offender, prisonerNumber: offender_no,
-                                         sentence: attributes_for(:sentence_detail,
-                                                                  sentenceStartDate: sentence_start_date,
-                                                                  conditionalReleaseDate: conditional_release_date,
-                                                                  automaticReleaseDate: automatic_release_date,
-                                                                  homeDetentionCurfewEligibilityDate: hdced
-                                                                 )))
+  def visit_allocation_information
+    visit prison_prisoner_allocation_path(prison.code, prisoner_id: offender_no)
+    expect(page).to have_css('h1', text: 'Allocation information')
+  end
 
-    stub_request(:get, "#{ApiHelper::T3}/staff/roles/LEI/role/POM")
-      .to_return(body: [{ staffId: 485_636, firstName: "JENNY", lastName: "DUCKETT", status: "ACTIVE", gender: "F", dateOfBirth: "1970-01-01", agencyId: "LEI", agencyDescription: "Leeds(HMP)", fromDate: "2019-01-22", position: "PRO", positionDescription: "PrisonOfficer", role: "POM", roleDescription: "Prison Offender Manager", scheduleType: "FT", scheduleTypeDescription: "FullTime", hoursPerWeek: 35 }].to_json)
+  it 'shows the prisoner, POM and keyworker details' do
+    visit_allocation_information
 
-    stub_request(:get, "#{ApiHelper::NOMIS_USER_ROLES_API_HOST}/users/staff/485636")
-      .to_return(body: { staffId: 485_636, firstName: "JENNY", lastName: "DUCKETT", status: "ACTIVE", gender: "F", dateOfBirth: "1970-01-01" }.to_json)
+    expect(value_for_row('Name')).to have_text('Testoffender, Testfirst')
+    expect(page).to have_css('#primary-pom', text: 'Test Probationpom')
+    expect(value_for_row('Keyworker')).to have_text('John Smith')
+  end
+
+  it 'shows when a keyworker has not been assigned' do
+    stub_request(:get, "#{ApiHelper::KEYWORKER_API_HOST}/prisoners/#{offender_no}/allocations/current")
+      .to_return(body: { allocations: [] }.to_json)
+
+    visit_allocation_information
+
+    expect(value_for_row('Keyworker')).to have_text('None assigned')
+  end
+
+  it 'shows when keyworker information is unavailable' do
+    allow(HmppsApi::KeyworkerApi).to receive(:get_keyworker).with(offender_no).and_return(nil)
+
+    visit_allocation_information
+
+    expect(value_for_row('Keyworker')).to have_text('Data not available')
+  end
+
+  it 'shows the custody responsibility and POM role' do
+    visit_allocation_information
+
+    expect(value_for_row('Current responsibility')).to have_text('Custody')
+    expect(value_for_row('POM role')).to have_text('Responsible')
+    expect(page).to have_css('#prisoner-case-type', text: 'Determinate')
+  end
+
+  context 'when the community team is responsible' do
+    let(:responsibility) { :com }
+
+    it 'shows the community responsibility and supporting POM role' do
+      visit_allocation_information
+
+      expect(value_for_row('Current responsibility')).to have_text('Community')
+      expect(value_for_row('POM role')).to have_text('Supporting')
+    end
+  end
+
+  it "links to the prisoner's DPS profile" do
+    visit_allocation_information
+
+    link = find_link('View DPS Profile')
+    expect(link[:target]).to eq('_blank')
+    expect(link[:href]).to include("offenders/#{offender_no}/quick-look")
+  end
+
+  it 'links to the co-working allocation journey' do
+    visit_allocation_information
+
+    within '#co-working-pom' do
+      expect(page).to have_link('Allocate',
+                                href: prison_prisoner_review_case_details_path(prison.code, offender_no, coworking: true))
+    end
+  end
+
+  it 'links to the allocation history' do
+    visit_allocation_information
+
+    within row_containing('Allocation history') do
+      expect(page).to have_link('View', href: history_prison_prisoner_allocation_path(prison.code, offender_no))
+      expect(page).to have_text("POM allocated - #{@allocation.created_at.in_time_zone.strftime('%d/%m/%Y')}")
+    end
   end
 end

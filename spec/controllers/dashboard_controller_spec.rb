@@ -47,7 +47,7 @@ RSpec.describe DashboardController, type: :controller do
             if enabled && configuration.fetch(:roles).include?(SsoIdentity::SPO_ROLE)
               expect(response.body).to have_link('Review allocations', href: review_allocations_prison_prisoners_path(prison))
             else
-              expect(response.body).not_to have_link('Review allocations')
+              expect(response.body).to have_no_link('Review allocations')
             end
           end
         end
@@ -87,24 +87,24 @@ RSpec.describe DashboardController, type: :controller do
         expect(assigns(:is_spo)).to be false
 
         aggregate_failures do
-          expect(response.body).to have_content('Your cases')
-          expect(response.body).to have_content('New allocations')
+          expect(response.body).to have_text('Your cases')
+          expect(response.body).to have_text('New allocations')
           expect(response.body).to have_text('View your handover cases')
           expect(response.body).to have_link('Case updates needed', href: prison_staff_caseload_updates_required_path(prison, 1))
-          expect(response.body).to have_content('All allocations in this prison')
+          expect(response.body).to have_text('All allocations in this prison')
 
-          expect(response.body).not_to have_content('All allocated cases')
-          expect(response.body).not_to have_content('Make allocations')
-          expect(response.body).not_to have_content('Add missing details')
-          expect(response.body).not_to have_content('View all POMs')
-          expect(response.body).not_to have_content('View all handover cases')
+          expect(response.body).to have_no_text('All allocated cases')
+          expect(response.body).to have_no_text('Make allocations')
+          expect(response.body).to have_no_text('Add missing details')
+          expect(response.body).to have_no_text('View all POMs')
+          expect(response.body).to have_no_text('View all handover cases')
         end
       end
 
       it 'shows a static task description without loading prisoners or tasks' do
         get :index, params: { prison_id: prison }
 
-        expect(response.body).to have_content('View and complete updates needed for your cases.')
+        expect(response.body).to have_text('View and complete updates needed for your cases.')
       end
     end
 
@@ -120,9 +120,9 @@ RSpec.describe DashboardController, type: :controller do
 
         expect(assigns(:is_pom)).to be true
         expect(assigns(:is_spo)).to be true
-        expect(response.body).to have_content('Allocate people in this prison to POMs.')
-        expect(response.body).to have_content('Missing details need to be added for these people before they can be allocated.')
-        expect(response.body).to have_content('View and complete updates needed for your cases.')
+        expect(response.body).to have_text('Allocate people in this prison to POMs.')
+        expect(response.body).to have_text('Missing details need to be added for these people before they can be allocated.')
+        expect(response.body).to have_text('View and complete updates needed for your cases.')
       end
     end
 
@@ -140,24 +140,24 @@ RSpec.describe DashboardController, type: :controller do
         expect(assigns(:is_pom)).to be false
         expect(assigns(:is_spo)).to be true
 
-        expect(response.body).not_to have_content('Your cases')
-        expect(response.body).not_to have_content('New allocations')
-        expect(response.body).not_to have_content('View your handover cases')
-        expect(response.body).not_to have_content('Case updates needed')
-        expect(response.body).not_to have_content('All allocations in this prison')
+        expect(response.body).to have_no_text('Your cases')
+        expect(response.body).to have_no_text('New allocations')
+        expect(response.body).to have_no_text('View your handover cases')
+        expect(response.body).to have_no_text('Case updates needed')
+        expect(response.body).to have_no_text('All allocations in this prison')
 
-        expect(response.body).to have_content('All allocated cases')
+        expect(response.body).to have_text('All allocated cases')
         expect(response.body).to have_link('Make allocations', href: unallocated_prison_prisoners_path(prison))
         expect(response.body).to have_link('Add missing details', href: missing_information_prison_prisoners_path(prison))
-        expect(response.body).to have_content('View all POMs')
+        expect(response.body).to have_text('View all POMs')
         expect(response.body).to have_text('View all handover cases')
       end
 
       it 'shows static allocation descriptions without loading prisoners or tasks' do
         get :index, params: { prison_id: prison }
 
-        expect(response.body).to have_content('Allocate people in this prison to POMs.')
-        expect(response.body).to have_content('Missing details need to be added for these people before they can be allocated.')
+        expect(response.body).to have_text('Allocate people in this prison to POMs.')
+        expect(response.body).to have_text('Missing details need to be added for these people before they can be allocated.')
       end
     end
   end

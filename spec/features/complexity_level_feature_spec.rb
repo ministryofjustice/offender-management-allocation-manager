@@ -37,7 +37,7 @@ feature 'complexity level feature' do
       expect(page).to have_text 'Update complexity of need level'
 
       # The radio buttons should have the current complexity level checked
-      high_radio_button = find('#complexity-level-high-field', visible: false)
+      high_radio_button = find_by_id('complexity-level-high-field', visible: false)
       expect(high_radio_button).to be_checked
 
       # Updated level radio button checked
@@ -100,7 +100,7 @@ feature 'complexity level feature' do
 
       visit prison_prisoner_review_case_details_path(prison_id: womens_prison.code, prisoner_id: offender_no)
 
-      find('#complexity-level-row').click_link('Change')
+      find_by_id('complexity-level-row').click_link('Change')
 
       expect(page).to have_text 'Update complexity of need level'
 
@@ -122,7 +122,7 @@ feature 'complexity level feature' do
     it 'keeps the review case details back link after a validation error' do
       visit prison_prisoner_review_case_details_path(prison_id: womens_prison.code, prisoner_id: offender_no)
 
-      find('#complexity-level-row').click_link('Change')
+      find_by_id('complexity-level-row').click_link('Change')
 
       find('label[for=complexity-level-low-field]').click
       click_on('Update')

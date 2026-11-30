@@ -21,7 +21,7 @@ feature "womens missing info journey" do
     it 'audits the redirected case information view separately from the displayed complexity form' do
       start_missing_information_journey(prison_code: prison.code, prisoner_id: prisoner_id)
 
-      expect(page).to have_content('Add complexity of need level')
+      expect(page).to have_text('Add complexity of need level')
       expect(hmpps_audit_events.size).to eq(6)
       expect(hmpps_audit_events.first(2)).to have_recorded_event('VIEW_PRISONERS_MISSING_INFORMATION_LIST', who: username, subject_type: 'NOT_APPLICABLE', subject_id: nil)
       expect(hmpps_audit_events[2, 2]).to have_recorded_event('VIEW_NEW_CASE_INFORMATION_FORM', who: username, subject_type: 'PRISONER_ID', subject_id: prisoner_id)
@@ -39,7 +39,7 @@ feature "womens missing info journey" do
     it 'has a happy path through complexity and shared case information', js: true do
       start_missing_information_journey(prison_code: prison.code, prisoner_id: prisoner_id)
 
-      expect(page).to have_content('Add complexity of need level')
+      expect(page).to have_text('Add complexity of need level')
       expect(page).to have_button('Save and continue')
       expect(page).to have_no_button('Save and allocate')
 
@@ -63,9 +63,9 @@ feature "womens missing info journey" do
       expect {
         click_button 'Save'
         within '.govuk-error-summary' do
-          expect(page).to have_content('Select tier')
-          expect(page).to have_content('Select ROSH')
-          expect(page).to have_content('Select case allocation decision')
+          expect(page).to have_text('Select tier')
+          expect(page).to have_text('Select ROSH')
+          expect(page).to have_text('Select case allocation decision')
         end
 
         fill_in_case_information(resourcing: 'false', tier: 'B', rosh_level: 'MEDIUM')
@@ -149,8 +149,8 @@ feature "womens missing info journey" do
       visit new_prison_prisoner_female_missing_info_path(prison.code, prisoner_id)
 
       expect(page).to have_current_path(new_prison_prisoner_case_information_path(prison.code, prisoner_id), ignore_query: true)
-      expect(page).to have_content('Add missing details for')
-      expect(page).to have_no_content('Add complexity of need level')
+      expect(page).to have_text('Add missing details for')
+      expect(page).to have_no_text('Add complexity of need level')
     end
   end
 

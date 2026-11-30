@@ -74,7 +74,7 @@ RSpec.describe 'reallocations/override', type: :view do
         'Select at least one reason',
         href: '#override-form-override-reasons-field-error'
       )
-      expect(page).to have_css('input#override-form-override-reasons-field-error')
+      expect(page).to have_field('override-form-override-reasons-field-error', type: 'checkbox')
     end
 
     it 'renders the error summary below the back link and above the page heading' do

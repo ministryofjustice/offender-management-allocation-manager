@@ -14,9 +14,9 @@ describe 'View a prisoner profile page' do
     it 'shows basic details about the case' do
       visit prison_prisoner_path(prison.code, 'G1234AB')
 
-      expect(page).to have_content('Case, Any')
-      within('div', text: 'Date of birth', match: :first) { expect(page).to have_content('01 Dec 1999') }
-      within('div', text: 'Category', match: :first) { expect(page).to have_content('Cat C') }
+      expect(page).to have_text('Case, Any')
+      within('div', text: 'Date of birth', match: :first) { expect(page).to have_text('01 Dec 1999') }
+      within('div', text: 'Category', match: :first) { expect(page).to have_text('Cat C') }
     end
   end
 
@@ -37,7 +37,8 @@ describe 'View a prisoner profile page' do
 
       it 'does not show a notification' do
         visit prison_prisoner_path(prison.code, 'G1234AB')
-        expect(page).not_to have_text('eligible for early allocation to the community probation team')
+        expect(page).to have_text('Case, Any')
+        expect(page).to have_no_text('eligible for early allocation to the community probation team')
       end
     end
   end
@@ -56,25 +57,25 @@ describe 'View a prisoner profile page' do
     it 'shows basic details about the case' do
       visit prison_prisoner_path(prison.code, 'G1234AB')
 
-      expect(page).to have_content('Case, Any')
-      within('div', text: 'Date of birth', match: :first) { expect(page).to have_content('01 Dec 1999') }
-      within('div', text: 'Category', match: :first) { expect(page).to have_content('Cat C') }
-      within('table', text: 'Prison allocation') { expect(page).to have_content('A Pom') }
-      expect(page).to have_content('POM role Responsible')
-      expect(page).to have_content('Local divisional unit (LDU) An LDU')
-      expect(page).to have_content('Local divisional unit (LDU) email address test@example.com')
-      expect(page).to have_content('Team Team X')
-      expect(page).to have_content('Community Offender Manager (COM) name Bob Smith')
+      expect(page).to have_text('Case, Any')
+      within('div', text: 'Date of birth', match: :first) { expect(page).to have_text('01 Dec 1999') }
+      within('div', text: 'Category', match: :first) { expect(page).to have_text('Cat C') }
+      within('table', text: 'Prison allocation') { expect(page).to have_text('A Pom') }
+      expect(page).to have_text('POM role Responsible')
+      expect(page).to have_text('Local divisional unit (LDU) An LDU')
+      expect(page).to have_text('Local divisional unit (LDU) email address test@example.com')
+      expect(page).to have_text('Team Team X')
+      expect(page).to have_text('Community Offender Manager (COM) name Bob Smith')
       within('table', text: 'Victim liaison officer (VLO)') do
-        expect(page).to have_content('Non-Disclosable')
-        expect(page).to have_content('Victim liaison officer name Vii Ello')
+        expect(page).to have_text('Non-Disclosable')
+        expect(page).to have_text('Victim liaison officer name Vii Ello')
       end
 
       # Demonstrate POM roles changing when overridden
       create(:responsibility, :com, nomis_offender_id: 'G1234AB')
       visit prison_prisoner_path(prison.code, 'G1234AB')
 
-      expect(page).to have_content('POM role Supporting')
+      expect(page).to have_text('POM role Supporting')
     end
 
     it 'can add and remove VLOs to the case' do
@@ -91,8 +92,8 @@ describe 'View a prisoner profile page' do
       click_button 'Save details'
 
       within('table', text: 'Victim liaison officer (VLO)') do
-        expect(page).to have_content('Victim liaison officer name Vii Ello')
-        expect(page).to have_content('Victim liaison officer name Jim Smith')
+        expect(page).to have_text('Victim liaison officer name Vii Ello')
+        expect(page).to have_text('Victim liaison officer name Jim Smith')
       end
 
       # As we had one already, ours is the second contact
@@ -108,8 +109,8 @@ describe 'View a prisoner profile page' do
       click_button 'Save details'
 
       within('table', text: 'Victim liaison officer (VLO)') do
-        expect(page).to have_content('Victim liaison officer name Vii Ello')
-        expect(page).to have_content('Victim liaison officer name Mike Smith')
+        expect(page).to have_text('Victim liaison officer name Vii Ello')
+        expect(page).to have_text('Victim liaison officer name Mike Smith')
       end
 
       # delete the contact we added earlier
@@ -120,15 +121,15 @@ describe 'View a prisoner profile page' do
       click_button 'Confirm'
 
       within('table', text: 'Victim liaison officer (VLO)') do
-        expect(page).to have_content('Victim liaison officer name Vii Ello')
-        expect(page).not_to have_content('Victim liaison officer name Mike Smith')
+        expect(page).to have_text('Victim liaison officer name Vii Ello')
+        expect(page).to have_no_text('Victim liaison officer name Mike Smith')
       end
 
       stub_movements_for('G1234AB', [attributes_for(:movement)])
 
       # Let's go and check out the allocation history
       within('tr', text: 'Allocation history') { click_link 'View' }
-      within('.moj-timeline__item', text: 'Contact removed') { expect(page).to have_content('by MOIC POM') }
+      within('.moj-timeline__item', text: 'Contact removed') { expect(page).to have_text('by MOIC POM') }
     end
 
     context 'when signed in as a POM' do
@@ -142,14 +143,14 @@ describe 'View a prisoner profile page' do
 
         within '#primary-pom' do
           expect(page).to have_text('A Pom')
-          expect(page).not_to have_link('A Pom', href: prison_pom_path(prison.code, nomis_staff_id: pom.staff_id))
-          expect(page).not_to have_link('Reallocate')
-          expect(page).not_to have_link('Allocate')
+          expect(page).to have_no_link('A Pom', href: prison_pom_path(prison.code, nomis_staff_id: pom.staff_id))
+          expect(page).to have_no_link('Reallocate')
+          expect(page).to have_no_link('Allocate')
         end
 
         within '#co-working-pom' do
-          expect(page).not_to have_link('Allocate')
-          expect(page).not_to have_link('Remove')
+          expect(page).to have_no_link('Allocate')
+          expect(page).to have_no_link('Remove')
         end
       end
     end
@@ -161,8 +162,8 @@ describe 'View a prisoner profile page' do
     it 'informs the user' do
       visit prison_prisoner_path(prison.code, 'G1234AB')
       expect(page.status_code).to eq(403)
-      expect(page).to have_content("Outside OMIC policy\nCase information cannot be displayed because this person does not fall under OMIC policy.")
-      expect(page).not_to have_content('Jane Doe')
+      expect(page).to have_text("Outside OMIC policy\nCase information cannot be displayed because this person does not fall under OMIC policy.")
+      expect(page).to have_no_text('Jane Doe')
     end
   end
 
@@ -173,7 +174,7 @@ describe 'View a prisoner profile page' do
 
     it 'informs the user' do
       visit prison_prisoner_path(prison.code, 'G1234AB')
-      expect(page).to have_content('COM allocation overdue')
+      expect(page).to have_text('COM allocation overdue')
       expect(page).to have_css('#com-name.app-table__cell--error')
     end
   end

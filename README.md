@@ -220,11 +220,7 @@ The main pipeline currently:
 - prepares the test database
 - runs the RSpec suite
 
-The RSpec step excludes specs tagged with `flaky: true` on the first run. If that first run fails, it waits briefly and
-re-runs only the failed examples.
-
-Mark specs as flaky by adding the `flaky: true` flag to them.
-
+If the RSpec suite fails, the pipeline waits briefly and retries the failed examples.
 
 ## Further documentation
 

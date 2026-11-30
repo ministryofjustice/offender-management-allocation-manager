@@ -143,10 +143,10 @@ feature 'POM onboarding' do
             expect(NomisUserRolesService).not_to have_received(:add_pom)
 
             click_link 'Joe Bloggs'
-            expect(page).not_to have_checked_field('Probation POM')
+            expect(page).to have_no_checked_field('Probation POM')
             choose 'Probation POM'
             click_button 'Continue'
-            expect(page).not_to have_checked_field('Part time')
+            expect(page).to have_no_checked_field('Part time')
             choose 'Part time'
             choose '2.5 days'
             click_button 'Continue'
@@ -193,7 +193,7 @@ feature 'POM onboarding' do
 
       it 'shows the results table excluding the onboarded POM' do
         expect(page).to have_text('Showing 1 to 1 of 1 results')
-        expect(page).not_to have_text('Joe Bloggs')
+        expect(page).to have_no_text('Joe Bloggs')
 
         expect(page).to have_link('Jane Bloggs', href: position_prison_onboarding_path(prison.code, 321_555))
         expect(page).to have_text('jane.bloggs@example.com')

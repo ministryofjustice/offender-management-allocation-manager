@@ -319,7 +319,7 @@ feature 'Case History' do
         target_early_allocation = EarlyAllocation.where(nomis_offender_id: nomis_offender_id).find(&:eligible?)
         view_assessment_page = prison_prisoner_early_allocation_path(open_prison.code, nomis_offender_id, target_early_allocation.id)
         expect(page).to have_current_path(view_assessment_page)
-        expect(page).to have_content('Eligible')
+        expect(page).to have_text('Eligible')
         origin_url = page.current_path
 
         # Back link takes us back
@@ -558,8 +558,9 @@ feature 'Case History' do
       it 'hides responsibility email history entries' do
         visit history_prison_prisoner_allocation_path(open_prison.code, nomis_offender_id)
 
-        expect(page).not_to have_css('.moj-timeline__description', text: 'Request for responsible COM to be allocated sent to responsible.com@example.com')
-        expect(page).not_to have_css('.moj-timeline__description', text: 'Responsibility returned to custody notification sent to custody.team@example.com')
+        expect(page).to have_css('.moj-timeline__title', text: 'Responsibility override added')
+        expect(page).to have_no_css('.moj-timeline__description', text: 'Request for responsible COM to be allocated sent to responsible.com@example.com')
+        expect(page).to have_no_css('.moj-timeline__description', text: 'Responsibility returned to custody notification sent to custody.team@example.com')
       end
 
       it 'renders historical and newly populated PaperTrail actor names together' do

@@ -52,7 +52,8 @@ feature "remove a POM no longer present in NOMIS" do
     it 'does not show the attention needed tab' do
       visit prison_poms_path(prison.code)
 
-      expect(page).not_to have_css('a.govuk-tabs__tab', text: 'Attention needed')
+      expect(page).to have_css('h1', text: 'Manage your staff')
+      expect(page).to have_no_css('a.govuk-tabs__tab', text: 'Attention needed')
     end
   end
 

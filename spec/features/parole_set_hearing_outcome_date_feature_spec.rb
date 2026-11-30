@@ -39,9 +39,9 @@ RSpec.describe 'Parole set hearing outcome date', type: :feature do
 
     click_button('Save')
 
-    expect(page).to have_content('must be a valid date')
+    expect(page).to have_text('must be a valid date')
     expect(page).to have_button('Save')
-    expect(page).not_to have_css('.govuk-table__cell', text: 'Mar 2020')
+    expect(page).to have_no_css('.govuk-table__cell', text: 'Mar 2020')
   end
 
   it 'displays on prisoner once filled' do

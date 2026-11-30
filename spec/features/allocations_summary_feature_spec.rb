@@ -22,14 +22,14 @@ feature 'summary summary feature' do
       visit missing_information_prison_prisoners_path(prison)
 
       expect(page).to have_css('.moj-sub-navigation__item')
-      expect(page).to have_content('Add missing details (2)')
+      expect(page).to have_text('Add missing details (2)')
     end
 
     it 'displays offenders pending allocation' do
       visit unallocated_prison_prisoners_path(prison)
 
       expect(page).to have_css('.moj-sub-navigation__item')
-      expect(page).to have_content('Make allocations (1)')
+      expect(page).to have_text('Make allocations (1)')
     end
 
     context 'with allocations' do
@@ -51,7 +51,7 @@ feature 'summary summary feature' do
       it 'displays offenders already allocated' do
         visit allocated_prison_prisoners_path(prison)
         expect(page).to have_css('.moj-sub-navigation__item')
-        expect(page).to have_content('See allocations')
+        expect(page).to have_text('See allocations')
         # forward sort
         click_link 'Allocation date'
         # The 'hint' contains the offender id

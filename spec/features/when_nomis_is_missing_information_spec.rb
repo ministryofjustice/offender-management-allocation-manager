@@ -36,7 +36,7 @@ context 'when NOMIS is missing information' do
 
         it 'does not error' do
           visit prison_staff_caseload_cases_path(prison_code, staff_id)
-          expect(page.text).to have_content('Your cases (1)')
+          expect(page.text).to have_text('Your cases (1)')
         end
       end
     end
@@ -63,9 +63,9 @@ context 'when NOMIS is missing information' do
       it 'does not error' do
         visit prison_prisoner_path(prison_code, offender_no)
 
-        expect(page).to have_content('Prisoner information')
+        expect(page).to have_text('Prisoner information')
 
-        earliest_release_date = find('#earliest_release_date').text
+        earliest_release_date = find_by_id('earliest_release_date').text
         expect(Date.parse(earliest_release_date)).to eq(Time.zone.today + 22.months)
       end
     end
@@ -126,7 +126,7 @@ context 'when NOMIS is missing information' do
             let(:sentence_start) { Time.zone.now }
 
             it 'shows their allocated case' do
-              expect(page).to have_content(offender_no)
+              expect(page).to have_text(offender_no)
             end
           end
 
@@ -134,7 +134,7 @@ context 'when NOMIS is missing information' do
             let(:sentence_start) { '01 Jan 2010'.to_date }
 
             it 'shows their allocated case' do
-              expect(page).to have_content(offender_no)
+              expect(page).to have_text(offender_no)
             end
           end
         end
@@ -146,7 +146,7 @@ context 'when NOMIS is missing information' do
             let(:sentence_start) { Time.zone.now }
 
             it 'shows their allocated case' do
-              expect(page).to have_content(offender_no)
+              expect(page).to have_text(offender_no)
             end
           end
 
@@ -154,7 +154,7 @@ context 'when NOMIS is missing information' do
             let(:sentence_start) { '01 Jan 2010'.to_date }
 
             it 'shows their allocated case' do
-              expect(page).to have_content(offender_no)
+              expect(page).to have_text(offender_no)
             end
           end
         end

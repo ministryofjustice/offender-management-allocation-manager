@@ -47,7 +47,7 @@ feature "female prison index page" do
 
     it 'displays offenders with missing details' do
       expect(page).to have_css('.moj-sub-navigation__item')
-      expect(page).to have_content('Add missing details')
+      expect(page).to have_text('Add missing details')
       expect(page).to have_text('You need to add missing details')
     end
 
@@ -89,7 +89,7 @@ feature "female prison index page" do
 
     it 'shows offenders with missing information' do
       click_link('Add missing details (3)')
-      expect(page).to have_content("Add missing details")
+      expect(page).to have_text("Add missing details")
     end
   end
 end

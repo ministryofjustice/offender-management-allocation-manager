@@ -27,7 +27,7 @@ RSpec.describe "prisoners/show", type: :view do
       let(:complexity) { 'low' }
 
       it 'shows low complexity badge' do
-        expect(page).to have_content 'Low complexity'
+        expect(page).to have_text 'Low complexity'
       end
     end
 
@@ -35,7 +35,7 @@ RSpec.describe "prisoners/show", type: :view do
       let(:complexity) { 'medium' }
 
       it 'shows medium complexity badge' do
-        expect(page).to have_content 'Medium complexity'
+        expect(page).to have_text 'Medium complexity'
       end
     end
 
@@ -43,7 +43,7 @@ RSpec.describe "prisoners/show", type: :view do
       let(:complexity) { 'high' }
 
       it 'shows high complexity badge' do
-        expect(page).to have_content 'High complexity'
+        expect(page).to have_text 'High complexity'
       end
     end
   end
@@ -86,7 +86,7 @@ RSpec.describe "prisoners/show", type: :view do
       before { render }
 
       it 'has a stand-alone link to create a VLO' do
-        expect(page).to have_content('Add new VLO contact')
+        expect(page).to have_text('Add new VLO contact')
       end
     end
 
@@ -97,7 +97,7 @@ RSpec.describe "prisoners/show", type: :view do
         before { render }
 
         it 'displays no VLOs' do
-          expect(page).not_to have_content('Victim liaison officer name')
+          expect(page).to have_no_text('Victim liaison officer name')
         end
 
         it 'has a message containing a link to create a VLO' do
@@ -105,7 +105,7 @@ RSpec.describe "prisoners/show", type: :view do
         end
 
         it 'has no stand-alone link to create a VLO' do
-          expect(page).not_to have_content('Add new VLO contact')
+          expect(page).to have_no_text('Add new VLO contact')
         end
       end
 
@@ -116,15 +116,15 @@ RSpec.describe "prisoners/show", type: :view do
         end
 
         it 'displays the VLO' do
-          expect(page).to have_content('Victim liaison officer name')
+          expect(page).to have_text('Victim liaison officer name')
         end
 
         it 'has no message containing a link to create a VLO' do
-          expect(page).not_to have_css('a', text: 'add it to this service')
+          expect(page).to have_no_css('a', text: 'add it to this service')
         end
 
         it 'has a stand-alone link to create a VLO' do
-          expect(page).to have_content('Add new VLO contact')
+          expect(page).to have_text('Add new VLO contact')
         end
       end
     end

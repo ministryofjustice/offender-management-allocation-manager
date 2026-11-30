@@ -45,6 +45,7 @@ RSpec.configure do |config|
   config.filter_rails_from_backtrace!
   config.use_transactional_fixtures = false
   config.example_status_persistence_file_path = "#{ENV.fetch('SPEC_STATUS_PATH', 'tmp/spec_status')}/#{ENV.fetch('TEST_ENV_NUMBER', 'all')}.txt"
+  config.fail_if_no_examples = ENV['RSPEC_FAIL_IF_NO_EXAMPLES'] == '1'
   config.include FactoryBot::Syntax::Methods
   config.include ActiveJob::TestHelper
 

@@ -36,6 +36,7 @@ describe 'case information feature' do
 
       it 'no longer displays the save and allocate button' do
         visit edit_prison_prisoner_case_information_path(prison.code, offender.fetch(:prisonerNumber))
+        expect(page).to have_button('Update')
         expect(page).to have_no_button('Save and allocate')
       end
 
@@ -43,16 +44,16 @@ describe 'case information feature' do
         CaseInformation.find_by!(nomis_offender_id: offender.fetch(:prisonerNumber)).update!(enhanced_resourcing: nil)
         visit edit_prison_prisoner_case_information_path(prison.code, offender.fetch(:prisonerNumber))
         click_on 'Update'
-        expect(page).to have_content('There is a problem')
-        expect(page).to have_content('Select case allocation decision')
+        expect(page).to have_text('There is a problem')
+        expect(page).to have_text('Select case allocation decision')
       end
 
       it 'shows all fields when editing a manual case' do
         visit edit_prison_prisoner_case_information_path(prison.code, offender.fetch(:prisonerNumber))
 
-        expect(page).to have_content('What is this person’s tier?')
-        expect(page).to have_content('What is this person’s ROSH?')
-        expect(page).to have_content('What case allocation decision has been made for this person?')
+        expect(page).to have_text('What is this person’s tier?')
+        expect(page).to have_text('What is this person’s ROSH?')
+        expect(page).to have_text('What case allocation decision has been made for this person?')
       end
     end
 
@@ -106,10 +107,10 @@ describe 'case information feature' do
           click_button 'Save'
 
           aggregate_failures do
-            expect(page).to have_content('There is a problem')
-            expect(page).to have_content('Select ROSH')
-            expect(page).to have_content('What is this person’s tier?')
-            expect(page).to have_content('What is this person’s ROSH?')
+            expect(page).to have_text('There is a problem')
+            expect(page).to have_text('Select ROSH')
+            expect(page).to have_text('What is this person’s tier?')
+            expect(page).to have_text('What is this person’s ROSH?')
             expect(page).to have_checked_field('case-information-tier-a-field', visible: :all)
           end
         end

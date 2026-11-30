@@ -2,10 +2,10 @@
 # yarn lockfile v1
 
 
-"@ministryofjustice/frontend@12.0.0":
-  version "12.0.0"
-  resolved "https://registry.yarnpkg.com/@ministryofjustice/frontend/-/frontend-12.0.0.tgz#92163bf44434924e092570d55a2d33cd1bab6e26"
-  integrity sha512-aNdJGQJcni1PZCAZzxzvw8x12//LCx/oTbOW8P3gu4G45BmWD0ZqNPAJMJTgkC7v0lxNY/C9fN7q8KA48rpoew==
+"@ministryofjustice/frontend@12.0.1":
+  version "12.0.1"
+  resolved "https://registry.yarnpkg.com/@ministryofjustice/frontend/-/frontend-12.0.1.tgz#f5ebd8acc4c8946440ab072508499c0fd2064570"
+  integrity sha512-TDCS9x5z5mQD41Vk0EcBfmqv5I63/7G4E3FLNKD50pH0bBVnTqSyAATHlgFN3m2cWr/2X8m//AcZIwY+HmS2Zg==
 
 "@parcel/watcher-android-arm64@2.6.0":
   version "2.6.0"
@@ -139,10 +139,10 @@ readdirp@^5.0.0:
   resolved "https://registry.yarnpkg.com/readdirp/-/readdirp-5.0.0.tgz#fbf1f71a727891d685bb1786f9ba74084f6e2f91"
   integrity sha512-9u/XQ1pvrQtYyMpZe7DXKv2p5CNvyVwzUB6uhLAnQwHMSgKMBR62lc7AHljaeteeHXn11XTAaLLUVZYVZyuRBQ==
 
-sass@1.108.1:
-  version "1.108.1"
-  resolved "https://registry.yarnpkg.com/sass/-/sass-1.108.1.tgz#169e456df9ad50bac4593435a207106a59b645a1"
-  integrity sha512-sIYgSvOPeD9wABwDS/ofNjHASSck+7h3jLkk7wG1NPFL3XeS6vOQjBlAFSmRV09kZr1yt/Tuayt6kKtBbLjHNQ==
+sass@1.108.2:
+  version "1.108.2"
+  resolved "https://registry.yarnpkg.com/sass/-/sass-1.108.2.tgz#ff9c74eba53c53cf30b248fd042dda543ed909f7"
+  integrity sha512-kugK8djotnG9HQRPTOf36asKYlxg8rWWsNLYHOgWDIVOiZQqlRfKBgF4XXM6kfw146kIDMvm57B4GIkvDSyTzA==
   dependencies:
     chokidar "^5.0.0"
     immutable "^5.1.5"

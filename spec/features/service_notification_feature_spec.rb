@@ -13,7 +13,8 @@ feature 'Service Notification' do
     allow(ServiceNotificationsService).to receive(:notifications).and_return([])
 
     visit root_path
-    expect(page).not_to have_css('.service_banner')
+    expect(page).to have_text('Allocate and manage cases')
+    expect(page).to have_no_css('.service_banner')
   end
 
   context 'when there are relevant service notifications' do
@@ -35,14 +36,15 @@ feature 'Service Notification' do
     it 'does not display service notifications on static pages' do
       visit "/404"
 
-      expect(page).not_to have_css('.service_banner')
+      expect(page).to have_css('h1', text: 'Page not found')
+      expect(page).to have_no_css('.service_banner')
     end
 
     it 'displays service notifications on dynamic pages' do
       visit root_path
 
       expect(page).to have_css('.service_banner')
-      expect(page).to have_content(messages.first['text'])
+      expect(page).to have_text(messages.first['text'])
     end
 
     context 'when user clicks on close button', js: true do
@@ -53,7 +55,7 @@ feature 'Service Notification' do
 
         # close the notification
         click_on(class: 'close-service-notification')
-        expect(page).not_to have_css('.service_banner')
+        expect(page).to have_no_css('.service_banner')
 
         # go to a static page (where service notifications are not displayed)
         visit help_dashboard_path
@@ -62,7 +64,8 @@ feature 'Service Notification' do
         visit root_path
 
         # should have no notifications displayed
-        expect(page).not_to have_css('.service_banner')
+        expect(page).to have_text('Allocate and manage cases')
+        expect(page).to have_no_css('.service_banner')
       end
     end
   end

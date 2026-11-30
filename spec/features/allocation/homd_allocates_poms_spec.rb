@@ -21,10 +21,11 @@ describe 'HOMD allocates cases to POMS' do
     when_i_allocate_recommended_pom poms.first.full_name_ordered, to_case: "Offender, Allocatable"
 
     visit unallocated_prison_prisoners_path(prison)
-    expect(page).not_to have_content('Offender, Allocatable')
+    expect(page).to have_css('h2', text: 'Make allocations')
+    expect(page).to have_no_text('Offender, Allocatable')
 
     visit prison_show_pom_tab_path(prison, 1234, 'caseload')
-    expect(page).to have_content('Offender, Allocatable')
+    expect(page).to have_text('Offender, Allocatable')
   end
 
   specify 'HOMD overrides the recommendation and allocates a different type of POM to a case' do
@@ -35,10 +36,11 @@ describe 'HOMD allocates cases to POMS' do
     expect(AllocationHistory.find_by!(nomis_offender_id: 'G1234AB').override_reasons).to include('continuity')
 
     visit unallocated_prison_prisoners_path(prison)
-    expect(page).not_to have_content('Offender, Allocatable')
+    expect(page).to have_css('h2', text: 'Make allocations')
+    expect(page).to have_no_text('Offender, Allocatable')
 
     visit prison_show_pom_tab_path(prison, 9876, 'caseload')
-    expect(page).to have_content('Offender, Allocatable')
+    expect(page).to have_text('Offender, Allocatable')
   end
 
   specify 'HOMD must choose an override reason before allocating a different type of POM to a case' do
@@ -50,7 +52,7 @@ describe 'HOMD allocates cases to POMS' do
     click_on 'Continue'
 
     within('.govuk-error-summary') do
-      expect(page).to have_content('Select at least one reason')
+      expect(page).to have_text('Select at least one reason')
     end
   end
 
@@ -66,11 +68,11 @@ describe 'HOMD allocates cases to POMS' do
     visit unallocated_prison_prisoners_path(prison)
     click_on 'Offender, Allocatable'
     click_on 'Choose POM', match: :first
-    find('#pom-select-1234').check
-    find('#pom-select-9876').check
+    find_by_id('pom-select-1234').check
+    find_by_id('pom-select-9876').check
     click_on 'Compare workloads'
 
-    expect(page).to have_content('Compare POMs for Allocatable Offender')
+    expect(page).to have_text('Compare POMs for Allocatable Offender')
 
     # The shared sortable table starts by sorting on POM name, so submitted compare rows follow that order.
     workload_data_points = all('.pom-data').map(&:text)
@@ -96,7 +98,7 @@ describe 'HOMD allocates cases to POMS' do
     click_on 'Complete allocation'
 
     visit prison_show_pom_tab_path(prison, 1234, 'caseload')
-    expect(page).to have_content('Offender, Allocatable')
+    expect(page).to have_text('Offender, Allocatable')
   end
 
   specify 'HOMD does not see current primary or co-working POMs when selecting a new POM' do
@@ -118,9 +120,9 @@ describe 'HOMD allocates cases to POMS' do
     within('tr', text: 'POM Probation Pom') { click_on 'Reallocate' }
     click_on 'Choose POM', match: :first
 
-    expect(page).to have_content('Extra Pom')
-    expect(page).not_to have_css('#pom-1234')
-    expect(page).not_to have_css('#pom-9876')
+    expect(page).to have_text('Extra Pom')
+    expect(page).to have_no_css('#pom-1234')
+    expect(page).to have_no_css('#pom-9876')
   end
 
   def when_i_allocate_recommended_pom(pom_name, to_case:)
