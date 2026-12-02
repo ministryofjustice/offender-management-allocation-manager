@@ -43,6 +43,14 @@ describe BankHolidays do
     expect(described_class.dates('northern-ireland')).to eq(%w[2024-01-01 2024-03-18 2024-03-29].map { Date.parse(it) })
   end
 
+  it 'uses short timeouts for the GOV.UK request' do
+    expect(Net::HTTP).to receive(:start).with(
+      'www.gov.uk', 443, hash_including(use_ssl: true, open_timeout: 2, read_timeout: 5)
+    ).and_call_original
+
+    described_class.dates
+  end
+
   it 'caches the response for 1 month' do
     described_class.dates
 
@@ -60,6 +68,16 @@ describe BankHolidays do
       expect(described_class.dates('england-and-wales')).to eq([])
       expect(described_class.dates('scotland')).to eq([])
       expect(described_class.dates('northern-ireland')).to eq([])
+    end
+  end
+
+  [{}, { 'scotland' => { events: [] } }, [], nil].each do |body|
+    it "does not cache #{body.inspect} without the england-and-wales key" do
+      bank_holidays_api_will_return(body)
+      expect { described_class.dates }.to raise_error(BankHolidays::UnsuccessfulRetrievalError, /england-and-wales/)
+
+      bank_holidays_api_will_return('england-and-wales' => { events: [{ date: '2024-01-01' }] })
+      expect(described_class.dates).to eq([Date.new(2024, 1, 1)])
     end
   end
 end

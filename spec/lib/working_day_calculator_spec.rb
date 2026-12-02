@@ -43,4 +43,51 @@ RSpec.describe WorkingDayCalculator do
       end
     end
   end
+
+  describe '.working_days_between' do
+    it 'loads the bank holidays only once' do
+      expect(BankHolidays).to receive(:dates).once.and_return([Date.new(2010, 2, 8)])
+
+      2.times do
+        expect(described_class.working_days_between(Date.new(2010, 2, 5), Date.new(2010, 2, 12))).to eq(4)
+      end
+    end
+
+    it "keeps each calculator's holidays without changing the defaults" do
+      original_holidays = BusinessTime::Config.holidays
+      allow(BankHolidays).to receive(:dates).and_return([Date.new(2010, 2, 8)])
+      described_class.working_days_between(Date.new(2010, 2, 5), Date.new(2010, 2, 12))
+      described_class.new([]).working_days_between(Date.new(2010, 2, 5), Date.new(2010, 2, 12))
+
+      expect(described_class.working_days_between(Date.new(2010, 2, 5), Date.new(2010, 2, 12))).to eq(4)
+      expect(BusinessTime::Config.holidays).to equal(original_holidays)
+    end
+
+    it 'keeps holidays isolated when calculations overlap across threads' do
+      first_date = Date.new(2010, 2, 5)
+      last_date = Date.new(2010, 2, 12)
+      allow(BankHolidays).to receive(:dates).and_return([Date.new(2010, 2, 8)], [])
+      allow(first_date).to receive(:business_days_until).and_wrap_original do |original, *args|
+        other_count = Thread.new { described_class.working_days_between(Date.new(2010, 2, 5), last_date) }.value
+        expect(other_count).to eq(5)
+        original.call(*args)
+      end
+
+      expect(described_class.working_days_between(first_date, last_date)).to eq(4)
+    end
+
+    it 'reloads holidays between Rails executions on the same thread' do
+      expect(BankHolidays).to receive(:dates).twice.and_return([Date.new(2010, 2, 8)], [])
+
+      results = Thread.new {
+        2.times.map do
+          Rails.application.executor.wrap do
+            2.times.map { described_class.working_days_between(Date.new(2010, 2, 5), Date.new(2010, 2, 12)) }
+          end
+        end
+      }.value
+
+      expect(results).to eq([[4, 4], [5, 5]])
+    end
+  end
 end

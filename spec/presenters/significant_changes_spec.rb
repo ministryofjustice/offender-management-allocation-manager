@@ -25,8 +25,8 @@ RSpec.describe SignificantChanges do
 
   def case_info_version(changes, created_at) = version('CaseInformation', changes, created_at)
 
-  def create_version(item_type, changes, created_at, nomis_offender_id: self.nomis_offender_id, event: 'update')
-    PaperTrail::Version.create!(item_type:, item_id: 1, event:, nomis_offender_id:, created_at:,
+  def create_version(item_type, changes, created_at, nomis_offender_id: self.nomis_offender_id, item_id: 1, event: 'update')
+    PaperTrail::Version.create!(item_type:, item_id:, event:, nomis_offender_id:, created_at:,
                                 object_changes: YAML.dump(changes))
   end
 
@@ -56,9 +56,11 @@ RSpec.describe SignificantChanges do
       expect(review).to be_any
     end
 
-    it 'counts working days since the earliest change' do
+    it 'calculates working days since the earliest change only once per review' do
+      expect(WorkingDayCalculator).to receive(:working_days_between).once.and_call_original
+
       # Thursday 3 September to Thursday 10 September
-      expect(review.working_days_since_earliest_change).to eq(5)
+      2.times { expect(review.working_days_since_earliest_change).to eq(5) }
     end
 
     it 'has no changes or working days when nothing has changed' do
@@ -215,21 +217,23 @@ RSpec.describe SignificantChanges do
       create_version('CaseInformation', { 'tier' => %w[B A] }, allocated_at + 1.day)
     end
 
-    it 'loads handover dates in one query and reuses them, including missing records' do
+    it 'batch loads version items and offender handover dates, including missing records' do
       local_offender.save!
       other_local_offender.save!
       create(:calculated_handover_date, offender: local_offender, handover_date: Date.new(2027, 3, 1))
+      other_case_info = create(:case_information, offender: other_local_offender)
       local_offender.reload
       other_allocation = build(:allocation_history, nomis_offender_id: 'Z9999ZZ', primary_pom_allocated_at: allocated_at)
-      create_version('CaseInformation', { 'tier' => %w[B A] }, allocated_at + 1.day, nomis_offender_id: 'Z9999ZZ')
+      create_version('CaseInformation', { 'tier' => %w[B A] }, allocated_at + 1.day, nomis_offender_id: 'Z9999ZZ', item_id: other_case_info.id)
       queries = []
       subscriber = lambda do |*args|
         sql = args.last.fetch(:sql)
-        queries << sql if sql.match?(/SELECT.*"calculated_handover_dates"/)
+        queries << sql if sql.start_with?('SELECT')
       end
 
       ActiveSupport::Notifications.subscribed(subscriber, 'sql.active_record') do
-        described_class.for([offender, other_offender], [allocation, other_allocation], poms:)
+        reviews = described_class.for([offender, other_offender], [allocation, other_allocation], poms:)
+        expect(reviews.map(&:labels)).to eq([['Tier'], []])
 
         expect(local_offender.association(:calculated_handover_date)).to be_loaded
         expect(other_local_offender.association(:calculated_handover_date)).to be_loaded
@@ -237,7 +241,8 @@ RSpec.describe SignificantChanges do
         expect(other_local_offender.calculated_handover_date).to be_nil
       end
 
-      expect(queries.size).to eq(1)
+      expect(queries.grep(/FROM "case_information"/).size).to eq(1)
+      expect(queries.grep(/FROM "calculated_handover_dates"/).size).to eq(1)
     end
 
     it 'does not preload handover dates when history predates the review' do
@@ -303,10 +308,11 @@ RSpec.describe SignificantChanges do
     end
 
     it 'uses the allocated POM position when a detector needs it' do
+      handover = create(:calculated_handover_date, offender: local_offender, handover_date: Date.new(2027, 3, 1))
       create_version(
         'CalculatedHandoverDate',
-        { 'handover_date' => [Date.new(2026, 9, 1), Date.new(2027, 3, 1)] },
-        allocated_at + 1.day
+        { 'handover_date' => %w[2026-09-01 2027-03-01] },
+        allocated_at + 1.day, item_id: handover.id
       )
       allow(offender).to receive(:recommended_pom_type).and_return(RecommendationService::PROBATION_POM)
 

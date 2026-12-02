@@ -111,7 +111,9 @@ class Prison < ApplicationRecord
 
   def offender_allocated?(offender)
     @allocations_by_offender_nomis_id ||= allocations.index_by(&:nomis_offender_id)
-    @allocations_by_offender_nomis_id.key?(offender.nomis_offender_id)
+    allocation = @allocations_by_offender_nomis_id[offender.nomis_offender_id]
+    offender.active_allocation = allocation
+    allocation.present?
   end
 
   delegate :allocated, to: :summary

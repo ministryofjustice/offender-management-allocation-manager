@@ -50,7 +50,8 @@
           </span>
         </td>
         <td aria-label="Waiting" class="govuk-table__cell">
-          <%= offender.days_awaiting_allocation.presence ? "#{offender.days_awaiting_allocation} days" : 'N/A' %>
+          <% days_awaiting_allocation = offender.days_awaiting_allocation %>
+          <%= days_awaiting_allocation.present? ? "#{days_awaiting_allocation} days" : 'N/A' %>
         </td>
         <td aria-label="Action" class="govuk-table__cell" id="<%= "edit_#{offender.offender_no}" %>">
           <%= link_to "Add missing details",

@@ -70,6 +70,7 @@ RSpec.configure do |config|
   end
 
   config.after(:each) do
+    WorkingDayCalculator::Current.reset
     DatabaseCleaner.clean
 
     # Clear the Rails cache between each test to isolate tests

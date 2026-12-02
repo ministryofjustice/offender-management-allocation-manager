@@ -269,7 +269,7 @@ module ApiHelper
   end
 
   def stub_bank_holidays
-    stub_request(:get, BankHolidays::API_URL).to_return(body: {}.to_json)
+    stub_request(:get, BankHolidays::API_URL).to_return(body: { 'england-and-wales' => { events: [] } }.to_json)
   end
 
 private
