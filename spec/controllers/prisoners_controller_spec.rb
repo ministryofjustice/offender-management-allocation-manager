@@ -137,6 +137,7 @@ RSpec.describe PrisonersController, type: :controller do
             expect(page).to have_link(
               href: prison_prisoner_review_changes_path(prison.code, allocated_offender_one.fetch(:prisonerNumber))
             )
+            expect(page).to have_text('in the last 30 calendar days')
             expect(page).to have_no_text('No allocations to review')
           end
 
@@ -187,14 +188,17 @@ RSpec.describe PrisonersController, type: :controller do
             tier_change(allocated_offender_one, from: 'B', to: 'A', at: review_today - 1.day)
           end
 
-          it 'loads only the selected case and presents its outstanding changes' do
+          it 'loads only the selected case and presents its outstanding changes, most recent first' do
             tier_change(allocated_offender_two, from: 'B', to: 'A', at: review_today - 2.days)
+            PaperTrail::Version.create!(item_type: 'CaseInformation', item_id: 1, event: 'update',
+                                        nomis_offender_id: offender_no, created_at: review_today - 1.hour,
+                                        object_changes: YAML.dump('rosh_level' => %w[LOW HIGH]))
 
             get :review_changes, params: { prison_id: prison.code, prisoner_id: offender_no }
 
             expect(response).to be_successful
             expect(assigns(:prisoner).offender_no).to eq(offender_no)
-            expect(assigns(:changes).map(&:type)).to eq([:tier])
+            expect(assigns(:changes).map(&:type)).to eq([:rosh, :tier])
             expect(assigns(:changes).first).to be_a(SignificantChanges::ChangePresenter)
             expect(response).to render_template(:review_changes)
             expect(hmpps_audit_events).to have_recorded_event('VIEW_ALLOCATION_SIGNIFICANT_CHANGES', subject_type: 'PRISONER_ID', subject_id: offender_no)

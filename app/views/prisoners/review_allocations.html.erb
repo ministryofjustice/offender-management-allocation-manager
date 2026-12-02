@@ -34,7 +34,8 @@
     <p class="govuk-body">No allocations to review</p>
   <% else %>
     <p class="govuk-body govuk-!-margin-bottom-8">
-      Select someone’s name to decide if they need to be reallocated following a change to their tier, ROSH or handover date.
+      Select someone’s name to decide if they need to be reallocated following a change to their tier, ROSH or handover
+      date in the last <%= SignificantChanges::LOOKBACK_PERIOD.in_days.to_i %> calendar days.
     </p>
 
     <table id="review-allocations-cases" class="govuk-table responsive" data-module="moj-sortable-table">

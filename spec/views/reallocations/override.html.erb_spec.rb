@@ -112,7 +112,7 @@ RSpec.describe 'reallocations/override', type: :view do
       render
 
       expect(page).to have_link(
-        'Please provide extra detail when Other is selected',
+        'Enter other reason',
         href: '#override-form-more-detail-field-error'
       )
       expect(page).to have_css('input[value="other"][checked]')
@@ -131,7 +131,7 @@ RSpec.describe 'reallocations/override', type: :view do
       render
 
       expect(page).to have_link(
-        'Enter reason for allocating this POM',
+        'Enter reason they are not suitable for the recommended POM',
         href: '#override-form-suitability-detail-field-error'
       )
       expect(page).to have_css('input[value="suitability"][checked]')
