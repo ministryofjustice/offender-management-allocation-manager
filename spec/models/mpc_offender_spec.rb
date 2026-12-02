@@ -576,6 +576,35 @@ RSpec.describe MpcOffender, type: :model do
     end
   end
 
+  describe '#active_allocation' do
+    it 'uses a known missing allocation without querying again' do
+      offender.active_allocation = nil
+      expect(AllocationHistory).not_to receive(:active_allocations_for_prison)
+
+      expect(offender.active_allocation).to be_nil
+    end
+  end
+
+  describe '#working_days_since_entering_this_prison' do
+    let(:offender_model) { build(:offender, nomis_offender_id:) }
+
+    before { travel_to(Time.zone.local(2026, 9, 10, 12)) }
+
+    it 'calculates the working days since arriving only once' do
+      allow(api_offender).to receive(:prison_arrival_date).and_return(Date.new(2026, 9, 3))
+      expect(WorkingDayCalculator).to receive(:working_days_between).once.and_call_original
+
+      # Thursday 3 September to Thursday 10 September
+      2.times { expect(offender.working_days_since_entering_this_prison).to eq(5) }
+    end
+
+    it 'is nil when there is no prison arrival date' do
+      allow(api_offender).to receive(:prison_arrival_date).and_return(nil)
+
+      expect(offender.working_days_since_entering_this_prison).to be_nil
+    end
+  end
+
   describe '#target_hearing_date' do
     it 'is the latest recorded THD which is on or greater than the current sentence start date' do
       offender = create(:offender, nomis_offender_id:)

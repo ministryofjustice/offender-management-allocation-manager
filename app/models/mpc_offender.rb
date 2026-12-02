@@ -120,8 +120,11 @@ class MpcOffender
   def recommended_pom_type = RecommendationService.recommended_pom_type(self)
 
   def active_allocation
-    @active_allocation ||= AllocationHistory.active_allocations_for_prison(prison.code).find_by(nomis_offender_id: offender_no)
+    return @active_allocation if defined?(@active_allocation)
+
+    @active_allocation = AllocationHistory.active_allocations_for_prison(prison.code).find_by(nomis_offender_id: offender_no)
   end
+  attr_writer :active_allocation
 
   def case_owner
     if pom_responsible?
@@ -327,7 +330,7 @@ class MpcOffender
   def working_days_since_entering_this_prison
     return if prison_arrival_date.nil?
 
-    WorkingDayCalculator.working_days_between(prison_arrival_date, Time.zone.today)
+    @working_days_since_entering_this_prison ||= WorkingDayCalculator.working_days_between(prison_arrival_date, Time.zone.today)
   end
 
   #

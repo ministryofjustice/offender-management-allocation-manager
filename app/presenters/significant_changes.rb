@@ -16,7 +16,7 @@ class SignificantChanges
 
   Change = Data.define(:type, :label, :from_value, :to_value, :changed_at)
 
-  attr_reader :offender, :allocation
+  attr_reader :offender, :allocation, :versions
 
   delegate :offender_no, :full_name, to: :offender
   delegate :any?, to: :changes
@@ -33,21 +33,23 @@ class SignificantChanges
     versions_by_offender = load_versions(allocations_by_offender.values_at(*allocated_offenders.map(&:offender_no)))
       .group_by(&:nomis_offender_id)
 
-    # Batch responsibility lookups only for cases with history inside their own review window
-    offenders_with_history = allocated_offenders.select do |offender|
-      start_date = start_date_for(allocations_by_offender.fetch(offender.offender_no))
-      versions_by_offender.fetch(offender.offender_no, []).any? { it.created_at >= start_date }
-    end
-    ActiveRecord::Associations::Preloader.new(
-      records: offenders_with_history.map(&:offender), associations: :calculated_handover_date
-    ).call
-
-    allocated_offenders.map do |offender|
+    reviews = allocated_offenders.map do |offender|
       new(offender,
           allocations_by_offender.fetch(offender.offender_no),
           versions_by_offender.fetch(offender.offender_no, []),
           poms:)
     end
+    reviews_with_history = reviews.select { it.versions.any? }
+
+    # PaperTrail reads the current item to deserialise a version's changeset
+    ActiveRecord::Associations::Preloader.new(
+      records: reviews_with_history.flat_map(&:versions), associations: :item
+    ).call
+    ActiveRecord::Associations::Preloader.new(
+      records: reviews_with_history.map { it.offender.offender }, associations: :calculated_handover_date
+    ).call
+
+    reviews
   end
 
   # Loads the versions the detectors might need, for all the allocations at once.
@@ -83,10 +85,11 @@ class SignificantChanges
   def labels = changes.map(&:label)
 
   def working_days_since_earliest_change
-    earliest_change_at = changes.map(&:changed_at).min
-    return if earliest_change_at.nil?
+    return if changes.empty?
 
-    WorkingDayCalculator.working_days_between(earliest_change_at.to_date, Time.zone.today)
+    @working_days_since_earliest_change ||= WorkingDayCalculator.working_days_between(
+      changes.map(&:changed_at).min.to_date, Time.zone.today
+    )
   end
 
   # The position (prison or probation POM) of the allocated primary POM

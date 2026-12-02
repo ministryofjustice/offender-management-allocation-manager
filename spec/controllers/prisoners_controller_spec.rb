@@ -615,11 +615,19 @@ RSpec.describe PrisonersController, type: :controller do
           end
         end
 
-        it 'can sort by case_owner in ascending order' do
+        it 'sorts by case owner in ascending order with one handover date query' do
           stub_offenders_for_prison(prison, offenders)
 
-          get :unallocated, params: { prison_id: prison, sort: 'case_owner asc' }
+          handover_queries = []
+          subscriber = lambda do |event|
+            sql = event.payload[:sql]
+            handover_queries << sql if sql.include?('FROM "calculated_handover_dates"')
+          end
+          ActiveSupport::Notifications.subscribed(subscriber, 'sql.active_record') do
+            get :unallocated, params: { prison_id: prison, sort: 'case_owner asc' }
+          end
 
+          expect(handover_queries.size).to eq(1)
           expect(assigns(:offenders).first.pom_supporting?).to eq(true)
           expect(assigns(:offenders).last.pom_responsible?).to eq(true)
         end

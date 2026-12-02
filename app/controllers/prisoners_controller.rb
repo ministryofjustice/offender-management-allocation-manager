@@ -46,6 +46,9 @@ class PrisonersController < PrisonsApplicationController
 
   def unallocated
     retrieve_latest_allocation_details
+    ActiveRecord::Associations::Preloader.new(
+      records: @unallocated.map(&:offender), associations: :calculated_handover_date
+    ).call
     load_summary :unallocated
   end
 

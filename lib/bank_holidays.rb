@@ -5,6 +5,8 @@ class BankHolidays
 
   API_URL = 'https://www.gov.uk/bank-holidays.json'
   DEFAULT_GROUP = 'england-and-wales'
+  OPEN_TIMEOUT = 2
+  READ_TIMEOUT = 5
 
   def self.dates(group = DEFAULT_GROUP) = new.dates(group)
 
@@ -19,13 +21,21 @@ private
 
   def data
     @data ||= Rails.cache.fetch('bank-holidays', expires_in: 1.month) do
-      response = Net::HTTP.get_response(URI.parse(API_URL))
+      uri = URI.parse(API_URL)
+      response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: OPEN_TIMEOUT, read_timeout: READ_TIMEOUT) do |http|
+        http.get(uri.request_uri)
+      end
 
       unless response.is_a?(Net::HTTPOK)
         raise UnsuccessfulRetrievalError, "Retrieval Failed: #{response.message} (#{response.code}) #{response.body}"
       end
 
-      JSON.parse(response.body)
+      parsed = JSON.parse(response.body)
+      unless parsed.is_a?(Hash) && parsed.key?(DEFAULT_GROUP)
+        raise UnsuccessfulRetrievalError, "Bank holidays response is missing the '#{DEFAULT_GROUP}' key"
+      end
+
+      parsed
     end
   end
 end

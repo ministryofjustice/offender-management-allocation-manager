@@ -34,6 +34,58 @@ RSpec.describe Prison do
     end
   end
 
+  describe '#offender_allocated?' do
+    let(:prison) { build(:prison) }
+    let(:offender) { instance_double(MpcOffender, nomis_offender_id: 'A1234BC') }
+    let(:allocation) { build(:allocation_history, nomis_offender_id: 'A1234BC') }
+
+    before { allow(prison).to receive(:allocations).and_return([allocation]) }
+
+    it 'caches the matching allocation on the offender' do
+      expect(offender).to receive(:active_allocation=).with(allocation)
+
+      expect(prison.offender_allocated?(offender)).to be(true)
+    end
+
+    it 'caches a known absence on the offender' do
+      allow(offender).to receive(:nomis_offender_id).and_return('Z9999ZZ')
+      expect(offender).to receive(:active_allocation=).with(nil)
+
+      expect(prison.offender_allocated?(offender)).to be(false)
+    end
+
+    it 'reuses the prison allocation query for each offender' do
+      prison = create(:prison)
+      offender_ids = %w[A1234BC Z9999ZZ]
+      offenders = offender_ids.map do |offender_id|
+        prison_record = double(:nomis_offender, offender_no: offender_id, prison_arrival_date: 10.days.ago)
+        mpc_offender = MpcOffender.new(
+          prison:,
+          offender: build(:offender, nomis_offender_id: offender_id),
+          prison_record:
+        )
+        allow(mpc_offender).to receive(:inside_omic_policy?).and_return(true)
+        mpc_offender
+      end
+      allow(prison).to receive(:unfiltered_offenders).and_return(offenders)
+      allocation = create(:allocation_history, :primary, nomis_offender_id: offender_ids.first, prison: prison.code)
+      queries = []
+      subscriber = lambda do |*args|
+        sql = args.last.fetch(:sql)
+        queries << sql if sql.start_with?('SELECT') && sql.include?('FROM "allocation_history"')
+      end
+
+      ActiveSupport::Notifications.subscribed(subscriber, 'sql.active_record') do
+        expect(prison.offender_allocated?(offenders.first)).to be(true)
+        expect(offenders.first.active_allocation).to eq(allocation)
+        expect(prison.offender_allocated?(offenders.last)).to be(false)
+        expect(offenders.last.active_allocation).to be_nil
+      end
+
+      expect(queries.size).to eq(1)
+    end
+  end
+
   describe '#unfiltered_offenders' do
     subject { described_class.new(code: 'LEI').unfiltered_offenders }
 
@@ -171,7 +223,10 @@ RSpec.describe Prison do
 
     before do
       allow(prison).to receive(:unfiltered_offenders).and_return(mpc_offenders)
-      mpc_offenders.each { |o| Offender.create! nomis_offender_id: o.offender_no }
+      mpc_offenders.each do |o|
+        Offender.create! nomis_offender_id: o.offender_no
+        allow(o).to receive(:active_allocation=)
+      end
 
       allocation_history.each_with_index do |ah, idx|
         allow(AllocatedOffender).to receive(:new).with(ah.primary_pom_nomis_id, ah, mpc_offenders[idx])

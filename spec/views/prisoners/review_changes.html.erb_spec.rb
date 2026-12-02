@@ -2,13 +2,14 @@ require 'rails_helper'
 
 RSpec.describe 'prisoners/review_changes', type: :view do
   let(:prison) { build(:prison) }
+  let(:earliest_release) { { type: :conditional_release_date, date: Date.new(2028, 1, 14) } }
   let(:prisoner) do
     instance_double(MpcOffender, full_name_ordered: 'Test Offender', offender_no: 'A1234BC',
                                  date_of_birth: Date.new(1980, 2, 22), age: 46,
                                  first_name: 'Test', immigration_case?: false, pom_responsible?: true,
                                  tier: 'B', rosh_level: 'HIGH',
                                  recommended_pom_type: RecommendationService::PROBATION_POM,
-                                 earliest_release: { type: :conditional_release_date, date: Date.new(2028, 1, 14) })
+                                 earliest_release:)
   end
   let(:changes) do
     [:rosh, :tier, :handover].map do |type|
@@ -103,6 +104,15 @@ RSpec.describe 'prisoners/review_changes', type: :view do
       expect(page).to have_css('[aria-labelledby^="review-change-"]', count: 1)
       expect(page).to have_css('#review-change-tier')
       expect(page).to have_no_css('#review-change-rosh, #review-change-handover')
+    end
+  end
+
+  context 'when there is no earliest release date' do
+    let(:earliest_release) { nil }
+
+    it 'shows N/A for the earliest release date' do
+      details = page.find('[aria-labelledby="review-case-details"]')
+      expect(details.all('dd').last.text.strip).to eq('N/A')
     end
   end
 end
