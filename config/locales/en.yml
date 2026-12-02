@@ -112,6 +112,15 @@ en:
   activemodel:
     errors:
       models:
+        override_form:
+          too_long: This reason cannot be more than %{count} characters
+          attributes:
+            override_reasons:
+              blank: Select at least one reason
+            more_detail:
+              blank: Enter other reason
+            suitability_detail:
+              blank: Enter reason they are not suitable for the recommended POM
         complexity_form:
           format: "%{message}"
           attributes:

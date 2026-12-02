@@ -10,7 +10,7 @@ class SignificantChanges
     end
 
     def title = I18n.t("significant_changes.#{type}.title", raise: true)
-    def changed_at = @change.changed_at.to_date.to_fs(:rfc822)
+    def changed_at = format_date(@change.changed_at)
     def from_value = format_value(@change.from_value)
     def to_value = format_value(@change.to_value)
 
@@ -26,9 +26,11 @@ class SignificantChanges
       case type
       when :tier then "Tier #{value}"
       when :rosh then value.humanize
-      when :handover then value.to_fs(:rfc822)
+      when :handover then format_date(value)
       else raise ArgumentError, "Unknown change type: #{type}"
       end
     end
+
+    def format_date(date) = date.strftime('%-d %B %Y')
   end
 end

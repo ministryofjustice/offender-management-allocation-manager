@@ -41,7 +41,7 @@ class PrisonersController < PrisonsApplicationController
       return redirect_to review_allocations_prison_prisoners_path(@prison)
     end
 
-    @changes = @review.changes.map { SignificantChanges::ChangePresenter.new(it, review: @review) }
+    @changes = @review.changes.sort_by(&:changed_at).reverse.map { SignificantChanges::ChangePresenter.new(it, review: @review) }
   end
 
   def unallocated

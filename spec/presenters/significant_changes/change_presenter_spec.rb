@@ -13,7 +13,7 @@ RSpec.describe SignificantChanges::ChangePresenter do
     let(:to_value) { 'A' }
 
     it 'presents the title, date and values without a handover explanation' do
-      expect(presenter).to have_attributes(type: :tier, title: 'Tier change', changed_at: '30 Sep 2026',
+      expect(presenter).to have_attributes(type: :tier, title: 'Tier change', changed_at: '30 September 2026',
                                            from_value: 'Tier B', to_value: 'Tier A', explanation: nil)
     end
   end
@@ -38,7 +38,7 @@ RSpec.describe SignificantChanges::ChangePresenter do
 
     it 'presents the title and formatted dates' do
       expect(presenter).to have_attributes(title: 'Change to date when COM becomes responsible',
-                                           from_value: '03 Aug 2026', to_value: '20 Apr 2027')
+                                           from_value: '3 August 2026', to_value: '20 April 2027')
     end
 
     it 'explains changing from a prison POM to a probation POM' do

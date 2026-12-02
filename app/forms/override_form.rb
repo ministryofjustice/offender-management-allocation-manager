@@ -8,18 +8,17 @@ class OverrideForm
   attribute :more_detail, :string
   attribute :suitability_detail, :string
 
-  validates :override_reasons,
-            presence: { message: 'Select at least one reason' }
+  validates :override_reasons, presence: true
 
   validates :more_detail,
-            presence: { message: 'Please provide extra detail when Other is selected' },
+            presence: true,
             if: proc { |o| o.override_reasons&.include?('other') },
-            length: { maximum: 175, too_long: 'This reason cannot be more than 175 characters' }
+            length: { maximum: 175 }
 
   validates :suitability_detail,
-            presence: { message: 'Enter reason for allocating this POM' },
+            presence: true,
             if: proc { |o| o.override_reasons&.include?('suitability') },
-            length: { maximum: 175, too_long: 'This reason cannot be more than 175 characters' }
+            length: { maximum: 175 }
 
   # Needed for checkbox/conditional textarea behaviour
   def override_reasons=(value)
