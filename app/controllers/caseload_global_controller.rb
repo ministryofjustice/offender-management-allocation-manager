@@ -14,7 +14,6 @@ class CaseloadGlobalController < PrisonStaffApplicationController
 
     @summary = {
       all_prison_cases: @allocated.count,
-      new_cases_count: @pom.allocations.count(&:new_case?),
       total_cases: @pom.allocations.count,
       last_seven_days: @recent_allocations.count,
       release_next_four_weeks: @upcoming_releases.length,

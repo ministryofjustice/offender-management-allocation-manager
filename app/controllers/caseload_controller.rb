@@ -5,7 +5,9 @@ class CaseloadController < PrisonStaffApplicationController
 
   def index; end
 
-  def cases; end
+  def cases
+    load_caseload_cases
+  end
 
   def parole_cases; end
 

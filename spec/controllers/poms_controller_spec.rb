@@ -95,19 +95,15 @@ RSpec.describe PomsController, type: :controller do
                                                  total_cases: 0 }]
     end
 
-    it 'shows the caseload on the show action' do
+    it 'prepares only the parole list on the overview' do
+      expect(controller).to receive(:sort_allocations).once.and_call_original
+      expect(controller).to receive(:paginate_array).once.and_call_original
+
       get :show, params: { prison_id: prison.code, nomis_staff_id: active_staff_id }
       expect(response).to be_successful
-      expect(assigns(:allocations).map(&:tier)).to match_array(["A",
-                                                                'A',
-                                                                "B",
-                                                                "B",
-                                                                "B",
-                                                                "B",
-                                                                "C",
-                                                                "C",
-                                                                "C",
-                                                                "D"])
+      expect(assigns(:summary)[:total_cases]).to eq(10)
+      expect(assigns(:parole_cases)).not_to be_nil
+      expect(response.body).to have_text('Caseload (10)')
       expect(hmpps_audit_events).to have_recorded_event('VIEW_POM_PROFILE', who: 'user', subject_type: 'USER_ID', subject_id: active_staff_id.to_s)
       expect(hmpps_audit_events.last[:details]).not_to have_key('results')
     end

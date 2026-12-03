@@ -46,22 +46,18 @@ class PrisonersController < PrisonsApplicationController
 
   def unallocated
     retrieve_latest_allocation_details
-    ActiveRecord::Associations::Preloader.new(
-      records: @unallocated.map(&:offender), associations: :calculated_handover_date
-    ).call
+    preload_calculated_handover_dates(@unallocated)
     load_summary :unallocated
   end
 
   def search
     @q = search_form.q
     if search_form.invalid?
-      @offenders = []
+      @offenders = paginate_array([])
       return render 'search', status: :unprocessable_entity
     end
 
-    load_all_offenders
-    offenders = SearchService.search_for_offenders(@q, @prison.all_policy_offenders)
-    @offenders, @user_allocations = get_slice_for_page(offenders, @current_user.staff_id)
+    load_search_results
     MetricsService.instance.increment_search_count
 
     render @current_user.allocations.empty? ? 'search' : 'search_global'
@@ -152,9 +148,12 @@ private
   def load_all_offenders
     @missing_info = @prison.missing_info
     @unallocated = @prison.unallocated
-    allocations_by_offender_id = @prison.allocations.index_by(&:nomis_offender_id)
-    @allocated = @prison.allocated.map do |offender|
-      OffenderWithAllocationPresenter.new(offender, allocations_by_offender_id[offender.offender_no])
+    @allocated = with_allocation_details(@prison.allocated)
+  end
+
+  def with_allocation_details(offenders)
+    offenders.map do |offender|
+      OffenderWithAllocationPresenter.new(offender, @prison.allocation_for(offender.offender_no))
     end
   end
 
@@ -184,20 +183,21 @@ private
     @offenders = sort_and_paginate(items, default_sort: :last_name)
   end
 
-  def get_slice_for_page(offender_list, user_id)
-    offenders = []
-    user_allocations = []
-
-    offender_list.map do |offender|
-      allocation = @prison.allocations.detect { |a| a.nomis_offender_id == offender.offender_no }
-      if !allocation.nil? && allocation.primary_pom_nomis_id == user_id
-        user_allocations.push OffenderWithAllocationPresenter.new(offender, allocation)
-      else
-        offenders.push OffenderWithAllocationPresenter.new(offender, allocation)
-      end
+  def load_search_results
+    matches = SearchService.search_for_offenders(@q, @prison.all_policy_offenders)
+    caseload, other = with_allocation_details(matches).partition do |result|
+      result.allocation && result.allocated_pom_nomis_id == @current_user.staff_id
     end
+    @user_allocations = paginate_array(caseload)
+    @offenders = paginate_array(other)
 
-    [paginate_array(offenders), paginate_array(user_allocations)]
+    preload_calculated_handover_dates((@user_allocations + @offenders).map(&:offender))
+  end
+
+  def preload_calculated_handover_dates(offenders)
+    ActiveRecord::Associations::Preloader.new(
+      records: offenders.map(&:offender), associations: :calculated_handover_date
+    ).call
   end
 
   def search_form

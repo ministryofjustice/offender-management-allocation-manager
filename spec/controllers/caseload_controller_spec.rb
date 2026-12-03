@@ -57,14 +57,10 @@ RSpec.describe CaseloadController, type: :controller do
 
       stub_offenders_for_prison(prison.code, offenders, movements)
 
-      # Need to create history records because AllocatedOffender#new_case? doesn't cope otherwise
       tiers = %w[A B C]
       offenders.each.with_index do |offender, index|
         create(:case_information, offender: build(:offender, nomis_offender_id: offender.fetch(:prisonerNumber)), tier: tiers[index])
-        alloc = create(:allocation_history, primary_pom_allocated_at: offender.fetch(:created), nomis_offender_id: offender.fetch(:prisonerNumber), primary_pom_nomis_id: pom.staffId, prison: prison.code)
-        alloc.update!(primary_pom_nomis_id: pom.staffId,
-                      event: AllocationHistory::REALLOCATE_PRIMARY_POM,
-                      event_trigger: AllocationHistory::USER)
+        create(:allocation_history, primary_pom_allocated_at: offender.fetch(:created), nomis_offender_id: offender.fetch(:prisonerNumber), primary_pom_nomis_id: pom.staffId, prison: prison.code)
       end
     end
 
@@ -93,6 +89,48 @@ RSpec.describe CaseloadController, type: :controller do
     context 'when a mens prison' do
       let(:prison) { create(:prison) }
 
+      context 'when rendering the overview' do
+        render_views
+
+        it 'uses the full caseload for summary figures and prepares the parole list' do
+          allow(Kaminari.config).to receive(:default_per_page).and_return(1)
+          allow_any_instance_of(AllocatedOffender).to receive(:approaching_parole?).and_return(true)
+
+          get :index, params: { prison_id: prison.code, staff_id:, page: '2', sort: 'tier desc' }
+
+          expect(response).to be_successful
+          expect(assigns(:summary)).to include(
+            total_cases: 3, parole_cases_count: 3, last_seven_days: 1,
+            last_allocated_date: offenders.first.fetch(:created).to_date
+          )
+          expect(assigns(:parole_cases).size).to eq(1)
+          expect(response.body).to have_text('Parole cases (3)')
+        end
+
+        it 'batches handover lookups and does not load allocation versions' do
+          offenders.each do |offender|
+            create(:calculated_handover_date, :handover_in_progress,
+                   nomis_offender_id: offender.fetch(:prisonerNumber), reason: 'determinate')
+          end
+          queries = []
+          subscriber = lambda do |event|
+            sql = event.payload[:sql]
+            queries << sql if sql.start_with?('SELECT')
+          end
+
+          ActiveSupport::Notifications.subscribed(subscriber, 'sql.active_record') do
+            get :index, params: { prison_id: prison.code, staff_id: }
+          end
+
+          expect(response).to be_successful
+          expect(queries.grep(/FROM "versions"/)).to be_empty
+          expect(queries.grep(/FROM "handover_progress_checklists"/).size).to eq(1)
+          # One preload plus one query each for the upcoming, in-progress and COM-overdue handover lists
+          expect(queries.grep(/FROM "calculated_handover_dates"/).size).to eq(4)
+          expect(assigns(:summary)).to include(in_progress_handover_count: 3, overdue_task_count: 3)
+        end
+      end
+
       describe '#index' do
         context 'when user is an SPO' do
           before do
@@ -102,7 +140,8 @@ RSpec.describe CaseloadController, type: :controller do
           it 'is allowed' do
             get :index, params: { prison_id: prison.code, staff_id: staff_id }
             expect(response).to be_successful
-            expect(hmpps_audit_events).to be_empty
+            expect(hmpps_audit_events).to have_recorded_event('VIEW_CASELOAD_OVERVIEW', subject_type: 'USER_ID', subject_id: staff_id.to_s)
+            expect(hmpps_audit_events.last[:details]).to eq('prisonId' => prison.code)
           end
 
           it 'cannot see the caseload when the requested staff member is not a POM' do
@@ -119,6 +158,7 @@ RSpec.describe CaseloadController, type: :controller do
           it 'redirects to 401 when signed in user has no POM role in this prison' do
             get :index, params: { prison_id: prison.code, staff_id: unknown_staff_id }
             expect(response).to redirect_to('/401')
+            expect(hmpps_audit_events).to have_recorded_event('VIEW_CASELOAD_OVERVIEW', outcome: 'FAILURE', subject_type: 'USER_ID', subject_id: unknown_staff_id.to_s)
           end
         end
 
@@ -221,15 +261,22 @@ RSpec.describe CaseloadController, type: :controller do
       end
 
       describe '#parole_cases' do
-        it 'audits the allocated cases approaching parole' do
-          allow_any_instance_of(AllocatedOffender).to receive(:approaching_parole?).and_return(true)
+        it 'counts all parole cases once and audits only the displayed page' do
+          allow(Kaminari.config).to receive(:default_per_page).and_return(1)
+          checked_offender_ids = []
+          allow_any_instance_of(AllocatedOffender).to receive(:approaching_parole?) do |offender|
+            checked_offender_ids << offender.nomis_offender_id
+            true
+          end
 
-          get :parole_cases, params: { prison_id: prison.code, staff_id: }
+          get :parole_cases, params: { prison_id: prison.code, staff_id:, page: '2' }
 
+          expect(checked_offender_ids).to match_array(offenders.map { it.fetch(:prisonerNumber) })
           expect(hmpps_audit_events).to have_recorded_event('VIEW_CASELOAD_PAROLE_CASES_LIST', subject_type: 'USER_ID', subject_id: staff_id.to_s)
-          expect(assigns(:parole_cases).size).to eq(3)
+          expect(assigns(:summary)[:parole_cases_count]).to eq(3)
+          expect(assigns(:parole_cases).size).to eq(1)
           expect(hmpps_audit_events.last[:details]['results']).to eq(
-            'resultCount' => 3, 'returnedSubjectIds' => assigns(:parole_cases).map(&:nomis_offender_id)
+            'resultCount' => 1, 'returnedSubjectIds' => assigns(:parole_cases).map(&:nomis_offender_id)
           )
         end
       end

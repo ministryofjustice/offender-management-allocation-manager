@@ -155,7 +155,8 @@ en:
           format: "%{message}"
           attributes:
             q:
-              too_short: Enter at least 3 characters
+              too_short: Enter at least %{count} characters
+              too_long: Enter %{count} characters or fewer
         confirm_delete_pom_form:
           format: "%{message}"
           attributes:

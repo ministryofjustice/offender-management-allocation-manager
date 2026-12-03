@@ -66,16 +66,11 @@ RSpec.describe CaseloadGlobalController, type: :controller do
 
       stub_offenders_for_prison(prison.code, offenders, movements)
 
-      # Need to create history records because AllocatedOffender#new_case? doesn't cope otherwise
-      # include every other offender with another POM
       offenders.each.with_index(1) do |offender, index|
         create(:case_information, offender: build(:offender, nomis_offender_id: offender.fetch(:prisonerNumber)))
-        alloc = create(:allocation_history, primary_pom_allocated_at: offender.fetch(:created),
-                                            nomis_offender_id: offender.fetch(:prisonerNumber),
-                                            primary_pom_nomis_id: pom.staffId, prison: prison.code)
-        alloc.update!(primary_pom_nomis_id: index % 2 ? pom.staffId : other_staff_id,
-                      event: AllocationHistory::REALLOCATE_PRIMARY_POM,
-                      event_trigger: AllocationHistory::USER)
+        create(:allocation_history, primary_pom_allocated_at: offender.fetch(:created),
+                                    nomis_offender_id: offender.fetch(:prisonerNumber),
+                                    primary_pom_nomis_id: index.odd? ? staff_id : other_staff_id, prison: prison.code)
       end
     end
 

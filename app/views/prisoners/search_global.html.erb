@@ -4,16 +4,19 @@
 
 <%= render 'search/search_box' %>
 
+<% caseload_count = @user_allocations.total_count %>
+<% prison_count = @offenders.total_count %>
+
 <div class="govuk-tabs" data-module="govuk-tabs">
   <ul class="govuk-tabs__list">
     <li class="govuk-tabs__list-item">
       <a class="govuk-tabs__tab" href="#caseload-results">
-        <%= pluralize(@user_allocations.length, 'result') %> from your caseload
+        <%= pluralize(caseload_count, 'result') %> from your caseload
       </a>
     </li>
     <li class="govuk-tabs__list-item">
       <a class="govuk-tabs__tab" href="#global-results">
-        <%= @offenders.length %> <%= 'more' if @user_allocations.length > 0 %> <%= 'result'.pluralize(@offenders.length) %> from this prison
+        <%= prison_count %> <%= 'more' if caseload_count.positive? %> <%= 'result'.pluralize(prison_count) %> from this prison
       </a>
     </li>
   </ul>
@@ -24,7 +27,7 @@
       </p>
     <% else %>
       <h2 class="govuk-heading-l">
-        <%= pluralize(@user_allocations.length, 'result') %> from your caseload
+        <%= pluralize(caseload_count, 'result') %> from your caseload
       </h2>
       <%= render(
             :partial => 'shared/pagination',
@@ -41,13 +44,14 @@
           <th class="govuk-table__header sorter-false" scope="col">Location</th>
           <th class="govuk-table__header sorter-false" scope="col">Earliest release date</th>
           <th class="govuk-table__header sorter-false" scope="col">Tier</th>
+          <th class="govuk-table__header" scope="col">Action</th>
         </tr>
         </thead>
         <tbody class="govuk-table__body">
         <% @user_allocations.each_with_index do |offender, i| %>
           <tr class="govuk-table__row allocated_offender_row_<%= i %>">
             <td aria-label="Prisoner name" class="govuk-table__cell">
-              <%= link_to(highlight(offender.full_name, @q), prisoner_path_for_role(@prison, offender)) %>
+              <%= highlight(offender.full_name, @q) %>
               <br/><%= highlight(offender.offender_no, @q) %>
             </td>
             <td aria-label="POM role" class="govuk-table__cell"> <%= offender.probation_record.present? ? pom_responsibility_label(offender) : '-' %> </td>
@@ -61,6 +65,13 @@
               <% end %>
             </td>
             <td aria-label="Tier" class="govuk-table__cell"><%= probation_field(offender, :tier) || '-' %></td>
+            <td aria-label="Action" class="govuk-table__cell">
+              <% if @is_spo %>
+                <%= link_to 'View allocation information', prison_prisoner_allocation_path(@prison.code, offender.offender_no) %>
+              <% else %>
+                <%= link_to 'View case', prison_prisoner_path(@prison.code, offender.offender_no) %>
+              <% end %>
+            </td>
           </tr>
         <% end %>
         </tbody>
@@ -81,7 +92,7 @@
       </p>
     <% else %>
       <h2 class="govuk-heading-l">
-        <%= @offenders.length %> <%= 'more' if @user_allocations.length > 0 %> <%= 'result'.pluralize(@offenders.length) %> from this prison
+        <%= prison_count %> <%= 'more' if caseload_count.positive? %> <%= 'result'.pluralize(prison_count) %> from this prison
       </h2>
 
       <%= render 'prisoners/search_results_table', offenders: @offenders, url_params: { anchor: 'global-results' } %>
