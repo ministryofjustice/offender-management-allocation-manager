@@ -37,6 +37,13 @@ RSpec.describe StaffMember, type: :model do
     end
   end
 
+  it 'memoises an empty caseload' do
+    expect(prison).to receive(:allocations_for_pom).with(staff_id).once.and_call_original
+
+    expect(user.allocations).to be_empty
+    expect(user.allocations).to be_empty
+  end
+
   context 'when checking allocations' do
     before do
       # # Allocate all of the offenders to this POM

@@ -5,7 +5,7 @@ class PrisonerSearchForm
   include ActiveModel::Attributes
 
   attribute :q, :string
-  validates :q, length: { minimum: 3 }
+  validates :q, length: { minimum: 3, maximum: 25 }
 
   def q=(val)
     super(val.try(:squish))

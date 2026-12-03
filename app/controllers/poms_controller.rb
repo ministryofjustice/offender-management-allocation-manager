@@ -17,7 +17,9 @@ class PomsController < PrisonStaffApplicationController
     @pom_view = false
     pom_allocations_summary
 
-    if @tab == 'handover'
+    if @tab == 'caseload'
+      load_caseload_cases
+    elsif @tab == 'handover'
       @upcoming_handovers = sort_and_paginate(@handover_cases.upcoming)
       @in_progress_handovers = sort_and_paginate(@handover_cases.in_progress)
       @overdue_tasks = sort_and_paginate(@handover_cases.overdue_tasks)

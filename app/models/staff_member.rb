@@ -64,10 +64,12 @@ class StaffMember
   def allocations
     @allocations ||= begin
       alloc_hash = prison.allocations_for_pom(staff_id).index_by(&:nomis_offender_id)
-      return [] if alloc_hash.empty?
-
-      prison.allocated.select { |a| alloc_hash.key?(a.offender_no) }.map do |offender|
-        AllocatedOffender.new(staff_id, alloc_hash.fetch(offender.offender_no), offender)
+      if alloc_hash.empty?
+        []
+      else
+        prison.allocated.select { |a| alloc_hash.key?(a.offender_no) }.map do |offender|
+          AllocatedOffender.new(staff_id, alloc_hash.fetch(offender.offender_no), offender)
+        end
       end
     end
   end

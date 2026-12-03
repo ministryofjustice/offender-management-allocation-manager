@@ -29,7 +29,6 @@ RSpec.describe "poms/show", type: :view do
 
     assign(:summary, {
       all_prison_cases: allocations.count,
-      new_cases_count: allocations.count,
       total_cases: allocations.count,
       last_seven_days: allocations.count { |a| a.primary_pom_allocated_at.to_date >= 7.days.ago },
       release_next_four_weeks: 1,

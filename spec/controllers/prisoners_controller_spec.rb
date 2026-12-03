@@ -725,6 +725,35 @@ RSpec.describe PrisonersController, type: :controller do
               expect(updated_offenders.count).to eq(1)
             end
 
+            context 'when matches span both tabs and more than one page' do
+              render_views
+
+              it 'loads handover dates once for the displayed rows and shows the full result counts' do
+                stub_sso_data(prison, staff_id: nomis_staff_id)
+                allow(Kaminari.config).to receive(:default_per_page).and_return(1)
+                handover_queries = []
+                subscriber = lambda do |event|
+                  sql = event.payload[:sql]
+                  handover_queries << sql if sql.include?('FROM "calculated_handover_dates"')
+                end
+
+                ActiveSupport::Notifications.subscribed(subscriber, 'sql.active_record') do
+                  get :search, params: { prison_id: prison, q: 'Blog' }
+                end
+
+                expect(handover_queries.size).to eq(1)
+                displayed_ids = (assigns(:user_allocations) + updated_offenders).map(&:offender_no)
+                preloaded = assigns(:prison).all_policy_offenders.select { it.offender.association(:calculated_handover_date).loaded? }
+                expect(preloaded.map(&:offender_no)).to match_array(displayed_ids)
+
+                page = Capybara.string(response.body)
+                expect(page).to have_css('tbody tr', count: 2)
+                expect(page).to have_link('1 result from your caseload')
+                expect(page).to have_link('2 more results from this prison')
+                expect(page).to have_css('#global-results h2', text: '2 more results from this prison')
+              end
+            end
+
             it 'audits the requested results page' do
               get :search, params: { prison_id: prison, q: 'Blog', page: '2' }
 
@@ -736,7 +765,7 @@ RSpec.describe PrisonersController, type: :controller do
 
               returned_ids = (assigns(:user_allocations) + updated_offenders).map(&:offender_no)
               expect(returned_ids).to include(first_offender_no)
-              expect(hmpps_audit_events).to have_recorded_event('SEARCH_PRISONER', subject_type: 'SEARCH_TERM', subject_id: 'Blog')
+              expect(hmpps_audit_events).to have_recorded_event('SEARCH_PRISONERS', subject_type: 'SEARCH_TERM', subject_id: 'Blog')
               expect(hmpps_audit_events.map { it[:details] }).to eq(
                 [
                   { 'prisonId' => prison },

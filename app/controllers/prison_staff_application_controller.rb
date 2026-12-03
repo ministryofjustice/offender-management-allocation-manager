@@ -71,28 +71,39 @@ private
     allocations
   end
 
-  def pom_allocations_summary
+  def load_caseload_cases
     @recent_allocations = paginate_array(sort_allocations(recent_allocations))
     @upcoming_releases = paginate_array(sort_allocations(upcoming_releases))
-    @parole_cases = paginate_array(sort_allocations(parole_allocations))
     @allocations = paginate_array(sort_allocations(caseload_allocations))
+  end
+
+  def pom_allocations_summary
+    preload_handover_records
 
     @handover_cases = helpers.handover_cases_view_for_pom(@pom)
+    @parole_cases = paginate_array(sort_allocations(parole_allocations))
 
     @summary = {
-      all_prison_cases: @prison.allocations.all.count,
-      new_cases_count: @pom.allocations.count(&:new_case?),
+      all_prison_cases: @prison.allocations.size,
       total_cases: @pom.allocations.count,
-      last_seven_days: @pom.allocations.count { |a| a.primary_pom_allocated_at.to_date >= 7.days.ago },
-      release_next_four_weeks: @pom.allocations.count { |a| release_next_four_weeks?(a) },
-      last_allocated_date: @allocations.max_by(&:primary_pom_allocated_at)&.primary_pom_allocated_at&.to_date,
+      last_seven_days: @pom.allocations.count { it.primary_pom_allocated_at.to_date >= 7.days.ago },
+      release_next_four_weeks: @pom.allocations.count { release_next_four_weeks?(it) },
+      last_allocated_date: @pom.last_allocated_date,
       pending_handover_count: @handover_cases.upcoming.count,
       in_progress_handover_count: @handover_cases.in_progress.count,
       pending_task_count: @pom.pom_tasks.count,
       overdue_task_count: @handover_cases.overdue_tasks.count,
       com_allocation_overdue_count: @handover_cases.com_allocation_overdue.count,
-      parole_cases_count: @parole_cases.size
+      parole_cases_count: parole_allocations.size
     }
+  end
+
+  # Role charts and handover summaries read these per case
+  def preload_handover_records
+    ActiveRecord::Associations::Preloader.new(
+      records: @pom.allocations.map { it.offender.offender },
+      associations: [:calculated_handover_date, :handover_progress_checklist]
+    ).call
   end
 
   def caseload_allocations = @pom.allocations
@@ -112,6 +123,6 @@ private
   end
 
   def parole_allocations
-    caseload_allocations.select(&:approaching_parole?)
+    @parole_allocations ||= caseload_allocations.select(&:approaching_parole?)
   end
 end

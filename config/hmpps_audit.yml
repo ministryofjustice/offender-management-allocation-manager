@@ -184,7 +184,7 @@ prisoners#review_changes:
   subject_type: PRISONER_ID
   subject_id: prisoner_id
 prisoners#search:
-  what: SEARCH_PRISONER
+  what: SEARCH_PRISONERS
   subject_type: SEARCH_TERM
   subject_id: q
   query_params: [page]
@@ -316,6 +316,10 @@ victim_liaison_officers#destroy:
   subject_id: prisoner_id
   query_params: [id]
 
+caseload#index:
+  what: VIEW_CASELOAD_OVERVIEW
+  subject_type: USER_ID
+  subject_id: staff_id
 caseload#cases:
   what: VIEW_CASELOAD_LIST
   subject_type: USER_ID
@@ -480,9 +484,6 @@ reallocations/selection#check_compare_list:
   exempt: Validation checks and redirect
 reallocations/selection#error:
   exempt: Static error page with no prisoner or staff data
-
-caseload#index:
-  exempt: Caseload overview with aggregate figures, no prisoner or staff data
 
 poms#show_non_pom:
   exempt: Static troubleshooting page with no prisoner or staff data
