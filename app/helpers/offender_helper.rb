@@ -62,6 +62,8 @@ module OffenderHelper
   end
 
   def format_allocation(offender:, pom:, view_context:, co_working_pom: nil, prev_pom_name: nil)
+    api_data = CaseApiData.fetch(offender, :oasys_assessment, :alerts)
+
     {
       offender_name: offender.full_name_ordered,
       prisoner_number: offender.offender_no,
@@ -79,22 +81,19 @@ module OffenderHelper
       com_email: offender.allocated_com_email.presence || 'Unknown',
       handover_start_date: view_context.format_date(offender.handover_start_date).presence || 'Unknown',
       handover_completion_date: view_context.format_date(offender.responsibility_handover_date).presence || 'Unknown',
-      last_oasys_completed: view_context.format_date(last_oasys_completed(offender.offender_no)).presence || 'No OASys information',
-      active_alerts: format_active_alerts(offender),
+      last_oasys_completed: view_context.format_date(last_oasys_completed(api_data[:oasys_assessment])).presence || 'No OASys information',
+      active_alerts: format_active_alerts(api_data[:alerts]),
       additional_notes: nil
     }
   end
 
-  def format_active_alerts(offender)
-    active_alert_labels = offender.active_alert_labels
+  def format_active_alerts(active_alert_labels)
     return 'This information is currently unavailable' if active_alert_labels.nil?
 
     active_alert_labels.join(', ')
   end
 
-  def last_oasys_completed(offender_no)
-    details = HmppsApi::AssessRisksAndNeedsApi.get_latest_oasys_date(offender_no)
-
+  def last_oasys_completed(details)
     return nil if details.nil? ||
       details.fetch(:assessment_type) == Faraday::ConflictError ||
       details.fetch(:assessment_type) == Faraday::ServerError

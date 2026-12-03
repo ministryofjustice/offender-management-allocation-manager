@@ -24,7 +24,7 @@ RSpec.describe Reallocation::BulkReallocationService do
 
   let(:target_pom) do
     instance_double(StaffMember, staff_id: 10_002, full_name_ordered: 'New, Pom', full_name: 'Pom, New',
-                                 status: 'active', position: 'PO', first_name: 'New', last_name: 'Pom')
+                                 status: 'active', position: 'PO')
   end
 
   let(:journey) do
@@ -44,17 +44,6 @@ RSpec.describe Reallocation::BulkReallocationService do
       tier: 'A',
       rosh_level: 'HIGH',
       recommended_pom_type: RecommendationService::PROBATION_POM,
-      full_name_ordered: 'Zephyr, Alice',
-      pom_responsible?: true,
-      com_responsible?: false,
-      ldu_name: 'Some LDU',
-      ldu_email_address: 'ldu@example.com',
-      allocated_com_name: 'Smith, John',
-      allocated_com_email: 'com@example.com',
-      handover_start_date: Date.new(2027, 1, 1),
-      responsibility_handover_date: Date.new(2028, 1, 1),
-      probation_record: true,
-      active_alert_labels: [],
     )
   end
 

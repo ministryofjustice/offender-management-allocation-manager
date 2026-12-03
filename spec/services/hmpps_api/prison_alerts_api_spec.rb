@@ -44,4 +44,23 @@ describe HmppsApi::PrisonAlertsApi do
       end
     end
   end
+
+  describe '.active_alert_labels' do
+    it 'returns the labels of active alerts, oldest first' do
+      alerts = [
+        { isActive: true, createdAt: '2026-03-01T10:00:00', alertCode: { description: 'Alert B' } },
+        { isActive: false, createdAt: '2026-01-01T10:00:00', alertCode: { description: 'Alert A' } },
+        { isActive: true, createdAt: '2026-02-01T10:00:00', alertCode: { description: 'Alert D' } },
+      ].map(&:deep_stringify_keys)
+      allow(described_class).to receive(:alerts_for).with('ABC123').and_return(alerts)
+
+      expect(described_class.active_alert_labels('ABC123')).to eq(['Alert D', 'Alert B'])
+    end
+
+    it 'returns nil when prison alerts are unavailable' do
+      allow(described_class).to receive(:alerts_for).with('ABC123').and_return(nil)
+
+      expect(described_class.active_alert_labels('ABC123')).to be_nil
+    end
+  end
 end

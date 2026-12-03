@@ -177,7 +177,6 @@ RSpec.describe OffenderHelper do
 
     let(:api_offender) { build(:hmpps_api_offender) }
     let(:pom) { double('StaffMember') }
-    let(:notes) { 'a note' }
     let(:view_context) do
       double('view_context').tap do |context|
         allow(context).to receive(:full_name_ordered).and_return('')
@@ -185,21 +184,26 @@ RSpec.describe OffenderHelper do
         allow(context).to receive(:format_date) { |date| date&.strftime('%d %b %Y') }
       end
     end
-    let(:last_oasys_completed) { Time.zone.today }
+    let(:oasys_assessment) { { assessment_type: 'LAYER_3', completed: Date.new(2026, 8, 15) } }
+    let(:alerts) { %w[bish bosh bash] }
     let(:handover_start_date) { Date.new(2027, 1, 1) }
 
     before do
-      allow(helper).to receive(:last_oasys_completed).and_return(last_oasys_completed)
-      allow(offender).to receive(:active_alert_labels).and_return(%w[bish bosh bash])
+      allow(CaseApiData).to receive(:fetch).with(offender, :oasys_assessment, :alerts)
+        .and_return(oasys_assessment:, alerts:)
       allow(offender).to receive(:handover_start_date).and_return(handover_start_date)
     end
 
-    it 'includes the handover start date' do
-      expect(subject[:handover_start_date]).to eq('01 Jan 2027')
+    it 'includes the handover date and formatted API data' do
+      expect(subject).to include(
+        handover_start_date: '01 Jan 2027',
+        last_oasys_completed: '15 Aug 2026',
+        active_alerts: 'bish, bosh, bash',
+      )
     end
 
     context 'when no last completed OASys' do
-      let(:last_oasys_completed) { nil }
+      let(:oasys_assessment) { nil }
 
       it 'displays "No OASys information"' do
         expect(subject[:last_oasys_completed]).to eq('No OASys information')
@@ -225,9 +229,7 @@ RSpec.describe OffenderHelper do
     end
 
     context 'when prison alerts are unavailable' do
-      before do
-        allow(offender).to receive(:active_alert_labels).and_return(nil)
-      end
+      let(:alerts) { nil }
 
       it 'displays the unavailable message' do
         expect(subject[:active_alerts]).to eq('This information is currently unavailable')

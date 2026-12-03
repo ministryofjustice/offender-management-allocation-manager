@@ -87,6 +87,8 @@ Rails.application.configure do
                            url: config.redis_url.to_s,
                            read_timeout: 1.0,
                            write_timeout: 1.0,
+                           # Puma threads and ParallelApiReads threads can all use the cache at once
+                           pool: { size: ENV.fetch('RAILS_MAX_THREADS', 5).to_i + config.parallel_api_reads_max_threads },
 
                            error_handler: lambda { |method:, returning:, exception:|
                              # Report errors to Sentry as warnings

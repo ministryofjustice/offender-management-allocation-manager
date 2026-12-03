@@ -64,7 +64,7 @@ describe HmppsApi::Client do
 
         it 'retries with a refreshed token' do
           expect(client.get(route)).to eq({})
-          expect(token_service).to have_received(:refresh_token!).once
+          expect(token_service).to have_received(:refresh_token!).with(rejected_access_token: access_token).once
           expect(Rails.logger).to have_received(:warn).with(
             'event=hmpps_api_retry_refresh_token,method=GET,route=/api/endpoint,retry_count=0'
           ).once

@@ -58,18 +58,16 @@ class PrisonersController < PrisonsApplicationController
     end
 
     load_search_results
-    MetricsService.instance.increment_search_count
-
     render @current_user.allocations.empty? ? 'search' : 'search_global'
   end
 
   def review_case_details
     remember_journey_source(:allocation, offender_id: @prisoner.offender_no)
 
-    @alerts = @prisoner.active_alert_labels
-    @mappa = @prisoner.mappa_details
-    @rosh = @prisoner.rosh_summary
-    @oasys_assessment = HmppsApi::AssessRisksAndNeedsApi.get_latest_oasys_date(@prisoner.offender_no)
+    log_duration(:load_case_api_data) do
+      @alerts, @mappa, @rosh, @oasys_assessment, @keyworker =
+        CaseApiData.fetch(@prisoner, :alerts, :mappa, :rosh, :oasys_assessment, :keyworker).values
+    end
 
     @allocation = AllocationHistory.find_by(nomis_offender_id: @prisoner.offender_no)
 
@@ -85,8 +83,6 @@ class PrisonersController < PrisonsApplicationController
       end
     end
 
-    @keyworker = KeyworkerService.get_keyworker(@prisoner.offender_no)
-
     @coworking = params[:coworking].present? && @allocation&.active?
   end
 
@@ -97,7 +93,7 @@ class PrisonersController < PrisonsApplicationController
       @allocation = CaseHistory.new(allocation.get_old_versions.last, allocation, allocation.versions.last)
     end
 
-    @oasys_assessment = HmppsApi::AssessRisksAndNeedsApi.get_latest_oasys_date(@prisoner.offender_no)
+    @oasys_assessment, @keyworker = CaseApiData.fetch(@prisoner, :oasys_assessment, :keyworker).values
 
     if @allocation.present? && @allocation.primary_pom_nomis_id.present?
       @pom = StaffMember.new(@prison, @allocation.primary_pom_nomis_id)
@@ -106,8 +102,6 @@ class PrisonersController < PrisonsApplicationController
     if @allocation.present? && @allocation.secondary_pom_nomis_id.present?
       @coworker = StaffMember.new(@prison, @allocation.secondary_pom_nomis_id)
     end
-
-    @keyworker = KeyworkerService.get_keyworker(@prisoner.offender_no)
   end
 
   def image

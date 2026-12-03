@@ -8,8 +8,8 @@ RSpec.describe 'Parole set hearing outcome date', type: :feature do
 
   before do
     stub_keyworker(offender_no)
-    allow_any_instance_of(MpcOffender).to receive(:mappa_details).and_return(status: :not_found)
-    allow_any_instance_of(MpcOffender).to receive(:rosh_summary).and_return(RoshSummary.missing)
+    allow(OffenderService).to receive(:get_mappa_details).and_return(status: :not_found)
+    allow(RoshSummary).to receive(:for).and_return(RoshSummary.missing)
     stub_signin_spo(pom, [prison_code])
     stub_onboarded_poms(prison_code, [pom])
     stub_offender(nomis_offender)

@@ -69,6 +69,16 @@ module OffenderManagementAllocationClient
     config.hmpps_api_open_timeout_seconds = ENV.fetch('HMPPS_API_OPEN_TIMEOUT_SECONDS', 5).to_i
     config.hmpps_api_timeout_seconds = ENV.fetch('HMPPS_API_TIMEOUT_SECONDS', 30).to_i
 
+    # Most helper threads one `ParallelApiReads` call can borrow, on top of the calling thread
+    config.parallel_api_reads_helpers_per_call = 4
+
+    # Most threads that `ParallelApiReads` can use at once in each process
+    # The default lets every Puma thread borrow its full share of helpers at the same time
+    # Set to 0 to run every read on the calling thread (turns parallelism off)
+    config.parallel_api_reads_max_threads = ENV.fetch('PARALLEL_API_READS_MAX_THREADS') {
+      ENV.fetch('RAILS_MAX_THREADS', 5).to_i * config.parallel_api_reads_helpers_per_call
+    }.to_i
+
     config.cache_expiry = (ENV['CACHE_TIMEOUT']&.strip || 60.minutes).to_i
 
     config.time_zone = 'London'

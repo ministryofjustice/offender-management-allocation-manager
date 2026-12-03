@@ -9,7 +9,7 @@ RSpec.shared_context 'with missing information feature defaults' do
     stub_offenders_for_prison(prison.code, offenders)
     stub_keyworker(review_case_offender_no)
     stub_community_offender(review_case_offender_no, build(:community_data))
-    allow_any_instance_of(MpcOffender).to receive(:rosh_summary).and_return(RoshSummary.missing)
+    allow(RoshSummary).to receive(:for).and_return(RoshSummary.missing)
   end
 
   def start_missing_information_journey(prison_code:, prisoner_id:)

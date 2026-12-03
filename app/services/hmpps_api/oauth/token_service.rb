@@ -9,27 +9,53 @@ module HmppsApi
         delegate :valid_token, :refresh_token!, to: :instance
       end
 
-      def valid_token
-        set_new_token if token.needs_refresh?
-        token
+      def initialize
+        @mutex = Mutex.new
       end
 
-      def refresh_token!
-        set_new_token
+      def valid_token
+        fetch_if_needed do
+          @token.nil? || @token.needs_refresh?
+        end
+      end
+
+      def refresh_token!(rejected_access_token: nil)
+        fetch_if_needed do
+          rejected_access_token.nil? || @token.nil? ||
+            @token.access_token == rejected_access_token || @token.needs_refresh?
+        end
       end
 
     private
 
-      def set_new_token
-        @token = fetch_token
-      end
+      # Share failures too, rather than queueing an OAuth timeout for each waiter
+      def fetch_if_needed
+        fetch = false
 
-      def token
-        @token ||= fetch_token
-      end
+        pending = @mutex.synchronize do
+          if @refresh
+            @refresh
+          elsif yield
+            fetch = true
+            @refresh = Concurrent::IVar.new
+          else
+            return @token
+          end
+        end
 
-      def fetch_token
-        HmppsApi::Oauth::Api.fetch_new_auth_token
+        if fetch
+          begin
+            token = HmppsApi::Oauth::Api.fetch_new_auth_token
+            @mutex.synchronize { @token = token }
+            pending.set(token)
+          rescue Exception => e # rubocop:disable Lint/RescueException
+            pending.fail(e)
+          ensure
+            @mutex.synchronize { @refresh = nil }
+          end
+        end
+
+        pending.value!
       end
     end
   end

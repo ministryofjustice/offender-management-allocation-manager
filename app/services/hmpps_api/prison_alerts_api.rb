@@ -18,5 +18,14 @@ module HmppsApi
       Rails.logger.error("event=prison_alerts_api_error,nomis_offender_id=#{nomis_offender_id}|#{e.message}")
       nil
     end
+
+    def self.active_alert_labels(nomis_offender_id)
+      alerts = alerts_for(nomis_offender_id)
+      return nil if alerts.nil?
+
+      alerts.select { |alert| alert['isActive'] }
+        .sort_by { |alert| alert['createdAt'] }
+        .map { |alert| alert.dig('alertCode', 'description') }
+    end
   end
 end

@@ -9,7 +9,7 @@ class AllocationsController < PrisonsApplicationController
   def show
     allocation = AllocationHistory.active.find_by!(nomis_offender_id: @prisoner.offender_no)
     @allocation = CaseHistory.new(allocation.get_old_versions.last, allocation, allocation.versions.last)
-    @oasys_assessment = HmppsApi::AssessRisksAndNeedsApi.get_latest_oasys_date(@prisoner.offender_no)
+    @oasys_assessment, @keyworker = CaseApiData.fetch(@prisoner, :oasys_assessment, :keyworker).values
 
     @pom = StaffMember.new(@prison, @allocation.primary_pom_nomis_id)
 
@@ -17,8 +17,6 @@ class AllocationsController < PrisonsApplicationController
     if secondary_pom_nomis_id.present?
       @coworker = StaffMember.new(@prison, secondary_pom_nomis_id)
     end
-
-    @keyworker = KeyworkerService.get_keyworker(@prisoner.offender_no)
 
     retrieve_latest_allocation_details
   end
