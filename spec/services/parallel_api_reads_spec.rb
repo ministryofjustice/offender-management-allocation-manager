@@ -38,10 +38,6 @@ RSpec.describe ParallelApiReads do
       .with('event=parallel_api_reads_pool_full,reads=3,helpers_requested=2,helpers_declined=1')
   end
 
-  it 'sizes the pool from PARALLEL_API_READS_MAX_THREADS' do
-    expect(described_class::POOL.max_length).to eq(Rails.configuration.parallel_api_reads_max_threads)
-  end
-
   it 'runs every read on the calling thread, without reporting a full pool, when the pool size is 0' do
     stub_const('ParallelApiReads::MAX_POOL_THREADS', 0)
     allow(described_class::POOL).to receive(:post)

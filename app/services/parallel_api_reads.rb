@@ -27,11 +27,12 @@ class ParallelApiReads
   MAX_POOL_THREADS = Rails.configuration.parallel_api_reads_max_threads
   MAX_HELPERS_PER_CALL = Rails.configuration.parallel_api_reads_helpers_per_call
 
-  POOL = Concurrent::ThreadPoolExecutor.new(
+  # Keep the executor outside this reloadable class so development reloads reuse it
+  POOL = Rails.application.config.x.parallel_api_reads.pool ||= Concurrent::ThreadPoolExecutor.new(
     name: 'parallel-api-reads',
     max_queue: 0,
     min_threads: 0,
-    max_threads: MAX_POOL_THREADS,
+    max_threads: [MAX_POOL_THREADS, 1].max,
     # Never queue work: when every thread is busy, `post` returns false
     synchronous: true,
     fallback_policy: :discard,
@@ -116,14 +117,9 @@ private
   end
 
   # Keep the request's log tags (such as the request ID) on helper threads
-  def with_log_tags(tags)
+  def with_log_tags(tags, &)
     return yield if tags.empty?
 
-    Rails.logger.push_tags(*tags)
-    begin
-      yield
-    ensure
-      Rails.logger.pop_tags(tags.size)
-    end
+    Rails.logger.tagged(*tags, &)
   end
 end
