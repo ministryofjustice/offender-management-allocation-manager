@@ -259,18 +259,6 @@ class MpcOffender
            :rosh_start_date,
            to: :case_information
 
-  def mappa_details = OffenderService.get_mappa_details(crn)
-  def rosh_summary = RoshSummary.for(crn)
-
-  def active_alert_labels
-    alerts = HmppsApi::PrisonAlertsApi.alerts_for(offender_no)
-    return nil if alerts.nil?
-
-    alerts.select { |alert| alert['isActive'] }
-      .sort_by { |alert| alert['createdAt'] }
-      .map { |alert| alert.dig('alertCode', 'description') }
-  end
-
   #
   # Sentencing / Movements
   #

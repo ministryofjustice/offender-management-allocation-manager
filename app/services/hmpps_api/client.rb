@@ -176,7 +176,9 @@ module HmppsApi
           "retry_count=#{retry_count}"
         )
 
-        refreshed_token = HmppsApi::Oauth::TokenService.refresh_token!
+        refreshed_token = HmppsApi::Oauth::TokenService.refresh_token!(
+          rejected_access_token: env.request_headers['Authorization']&.delete_prefix('Bearer ')
+        )
         env.request_headers['Authorization'] = "Bearer #{refreshed_token.access_token}"
         return
       end

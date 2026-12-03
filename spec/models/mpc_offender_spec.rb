@@ -200,38 +200,6 @@ RSpec.describe MpcOffender, type: :model do
     end
   end
 
-  describe '#rosh_summary' do
-    it 'delegates to RoshSummary.for with crn' do
-      allow_any_instance_of(described_class).to receive(:crn).and_return('ABC123')
-      rosh = instance_double(RoshSummary)
-      allow(RoshSummary).to receive(:for).and_return(rosh)
-
-      expect(subject.rosh_summary).to eq(rosh)
-      expect(RoshSummary).to have_received(:for).with('ABC123')
-    end
-  end
-
-  describe '#active_alert_labels' do
-    it "returns the labels of active alerts in reverse order from when they were created" do
-      response = [
-        { isActive: false, created_at: 2.months.ago, alertCode: { description: "Alert A" } },
-        { isActive: true, created_at: 3.months.ago, alertCode: { description: "Alert B" } },
-        { isActive: false, created_at: 4.months.ago, alertCode: { description: "Alert C" } },
-        { isActive: true, created_at: 5.months.ago, alertCode: { description: "Alert D" } },
-      ].map(&:deep_stringify_keys)
-
-      allow(HmppsApi::PrisonAlertsApi).to receive(:alerts_for).and_return(response)
-
-      expect(subject.active_alert_labels).to eq(["Alert B", "Alert D"])
-    end
-
-    it 'returns nil when prison alerts are unavailable' do
-      allow(HmppsApi::PrisonAlertsApi).to receive(:alerts_for).and_return(nil)
-
-      expect(subject.active_alert_labels).to be_nil
-    end
-  end
-
   describe '#model' do
     it 'returns the Offender model instance' do
       expect(offender.model).to eq offender_model

@@ -121,6 +121,44 @@ describe HmppsApi::Client do
     end
   end
 
+  describe 'concurrent unauthorized requests' do
+    around do |example|
+      Singleton.__init__(HmppsApi::Oauth::TokenService)
+      example.run
+    ensure
+      Singleton.__init__(HmppsApi::Oauth::TokenService)
+    end
+
+    it 'shares one token refresh across requests rejected with the same token' do
+      old_token = HmppsApi::Oauth::Token.new(access_token: 'old-token', expires_in: 3600)
+      new_token = HmppsApi::Oauth::Token.new(access_token: 'new-token', expires_in: 3600)
+      allow(token_service).to receive(:valid_token).and_call_original
+      allow(token_service).to receive(:refresh_token!).and_call_original
+      allow(HmppsApi::Oauth::Api).to receive(:fetch_new_auth_token).and_return(old_token, new_token)
+      token_service.valid_token
+
+      all_rejected = Concurrent::CountDownLatch.new(5)
+      routes = 5.times.map { "/api/concurrent/#{it}" }
+      routes.each do |route|
+        stub_request(:get, api_host + route).with(headers: { 'Authorization' => 'Bearer old-token' }).to_return do
+          all_rejected.count_down
+          raise 'Requests did not overlap' unless all_rejected.wait(2)
+
+          { status: 401 }
+        end
+        stub_request(:get, api_host + route).with(headers: { 'Authorization' => 'Bearer new-token' })
+          .to_return(body: '{"found":true}')
+      end
+
+      reads = routes.each_with_index.to_h do |route, index|
+        [:"read_#{index}", -> { described_class.new(api_host).get(route, cache: false) }]
+      end
+
+      expect(ParallelApiReads.call(**reads).values).to all(eq('found' => true))
+      expect(HmppsApi::Oauth::Api).to have_received(:fetch_new_auth_token).twice
+    end
+  end
+
   describe 'when a timeout is transient' do
     let(:route) { '/api/endpoint' }
 

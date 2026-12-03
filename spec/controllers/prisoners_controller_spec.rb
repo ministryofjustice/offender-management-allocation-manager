@@ -1002,6 +1002,31 @@ RSpec.describe PrisonersController, type: :controller do
     end
   end
 
+  describe 'review case details API reads' do
+    let(:prison) { create(:prison) }
+    let(:offender) { build(:nomis_offender, prisonId: prison.code) }
+    let(:offender_id) { offender[:prisonerNumber] }
+    let(:case_information) { create(:case_information, offender: build(:offender, nomis_offender_id: offender_id)) }
+    let(:rosh) { RoshSummary.unable }
+    let(:oasys_assessment) { { assessment_type: 'LAYER_3', completed: Time.zone.today } }
+    let(:keyworker) { instance_double(HmppsApi::KeyworkerDetails) }
+
+    it 'assigns each API result to the right variable' do
+      stub_offender(offender)
+      stub_sso_data(prison.code)
+
+      allow(HmppsApi::PrisonAlertsApi).to receive(:active_alert_labels).with(offender_id).and_return(['Alert A'])
+      allow(OffenderService).to receive(:get_mappa_details).with(case_information.crn).and_return({ category: 2, level: 1 })
+      allow(RoshSummary).to receive(:for).with(case_information.crn).and_return(rosh)
+      allow(HmppsApi::AssessRisksAndNeedsApi).to receive(:get_latest_oasys_date).with(offender_id).and_return(oasys_assessment)
+      allow(KeyworkerService).to receive(:get_keyworker).with(offender_id).and_return(keyworker)
+
+      get :review_case_details, params: { prison_id: prison.code, prisoner_id: offender_id }
+
+      expect(assigns).to include(alerts: ['Alert A'], mappa: { category: 2, level: 1 }, rosh:, oasys_assessment:, keyworker:)
+    end
+  end
+
   describe 'reallocation alert banner' do
     let(:prison) { create(:prison) }
     let(:offender) { build(:nomis_offender) }

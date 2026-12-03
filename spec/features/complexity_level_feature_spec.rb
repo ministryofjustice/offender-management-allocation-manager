@@ -17,7 +17,7 @@ feature 'complexity level feature' do
     stub_onboarded_poms(womens_prison, [pom, spo])
     stub_keyworker(offender_no)
     stub_community_offender(offender_no, build(:community_data))
-    allow_any_instance_of(MpcOffender).to receive(:rosh_summary).and_return(RoshSummary.missing)
+    allow(RoshSummary).to receive(:for).and_return(RoshSummary.missing)
   end
 
   context 'when on allocation information page' do
