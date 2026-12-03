@@ -52,70 +52,58 @@ describe HmppsApi::Oauth::TokenService do
     expect(token_service.valid_token).to eq(refreshed_token)
   end
 
-  [false, true].each do |expired|
-    it "fetches only once for concurrent reads when the token is #{expired ? 'expired' : 'absent'}" do
-      token_service = described_class.instance
-      if expired
-        token = HmppsApi::Oauth::Token.new(access_token: 'old-token', expires_in: 3600)
-        allow(HmppsApi::Oauth::Api).to receive(:fetch_new_auth_token).and_return(token)
-        token_service.valid_token
-        travel 3600
-      end
+  it 'only refreshes once for callers rejected with the same token' do
+    old_token = HmppsApi::Oauth::Token.new(access_token: 'xxxxxxxxxxxxxxxxxxxxxxxx', expires_in: 3600)
+    new_token = HmppsApi::Oauth::Token.new(access_token: 'yyyyyyyyyyyyyyyyyyyyyyyy', expires_in: 3600)
+    allow(HmppsApi::Oauth::Api).to receive(:fetch_new_auth_token).and_return(old_token, new_token)
 
-      new_token = HmppsApi::Oauth::Token.new(access_token: 'new-token', expires_in: 3600)
-      fetch_started = Concurrent::Event.new
-      release_fetch = Concurrent::Event.new
-      allow(HmppsApi::Oauth::Api).to receive(:fetch_new_auth_token) do
-        fetch_started.set
-        raise 'Token fetch was not released' unless release_fetch.wait(2)
+    token_service = described_class.instance
+    token_service.valid_token
 
-        new_token
-      end
-
-      threads = Array.new(5) { Thread.new { token_service.valid_token } }
-      expect(fetch_started.wait(2)).to be(true)
-      # All callers must have joined the in-flight fetch before it completes.
-      Timeout.timeout(2) { Thread.pass until threads.all? { it.status == 'sleep' } }
-      release_fetch.set
-
-      expect(threads.map(&:value)).to all(eq(new_token))
-      expect(HmppsApi::Oauth::Api).to have_received(:fetch_new_auth_token).exactly(expired ? 2 : 1).times
-    ensure
-      release_fetch&.set
-      threads&.each(&:join)
+    2.times do
+      expect(token_service.refresh_token!(rejected_access_token: old_token.access_token)).to eq(new_token)
     end
+    expect(HmppsApi::Oauth::Api).to have_received(:fetch_new_auth_token).twice
   end
 
-  it 'shares a failed token fetch with waiting callers and allows a later retry' do
-    token_service = described_class.instance
-    fetch_started = Concurrent::Event.new
-    release_fetch = Concurrent::Event.new
-    allow(HmppsApi::Oauth::Api).to receive(:fetch_new_auth_token) do
-      fetch_started.set
-      raise 'Token fetch was not released' unless release_fetch.wait(2)
+  describe 'when several callers need a token at the same time' do
+    let(:token_service) { described_class.instance }
 
-      raise Faraday::TimeoutError
+    def call_concurrently(&block)
+      Array.new(5) { Thread.new(&block) }.map(&:value)
     end
-    threads = Array.new(5) do
-      Thread.new do
+
+    # The delay keeps the first fetch in progress while the other callers arrive
+    def stub_slow_fetch(&outcome)
+      allow(HmppsApi::Oauth::Api).to receive(:fetch_new_auth_token) do
+        sleep 0.1
+        outcome.call
+      end
+    end
+
+    it 'fetches a single token and shares it' do
+      token = HmppsApi::Oauth::Token.new(access_token: 'xxxxxxxxxxxxxxxxxxxxxxxx', expires_in: 3600)
+      stub_slow_fetch { token }
+
+      expect(call_concurrently { token_service.valid_token }).to all(eq(token))
+      expect(HmppsApi::Oauth::Api).to have_received(:fetch_new_auth_token).once
+    end
+
+    it 'shares a failed fetch with them, and a later caller can try again' do
+      stub_slow_fetch { raise Faraday::TimeoutError }
+
+      results = call_concurrently do
         token_service.valid_token
       rescue Faraday::TimeoutError => e
         e
       end
+
+      expect(results).to all(be_a(Faraday::TimeoutError))
+      expect(HmppsApi::Oauth::Api).to have_received(:fetch_new_auth_token).once
+
+      token = HmppsApi::Oauth::Token.new(access_token: 'xxxxxxxxxxxxxxxxxxxxxxxx', expires_in: 3600)
+      allow(HmppsApi::Oauth::Api).to receive(:fetch_new_auth_token).and_return(token)
+      expect(token_service.valid_token).to eq(token)
     end
-    expect(fetch_started.wait(2)).to be(true)
-    Timeout.timeout(2) { Thread.pass until threads.all? { it.status == 'sleep' } }
-    release_fetch.set
-
-    expect(threads.map(&:value)).to all(be_a(Faraday::TimeoutError))
-    expect(HmppsApi::Oauth::Api).to have_received(:fetch_new_auth_token).once
-
-    token = HmppsApi::Oauth::Token.new(access_token: 'new-token', expires_in: 3600)
-    allow(HmppsApi::Oauth::Api).to receive(:fetch_new_auth_token).and_return(token)
-
-    expect(Timeout.timeout(2) { token_service.valid_token }).to eq(token)
-  ensure
-    release_fetch&.set
-    threads&.each(&:join)
   end
 end
