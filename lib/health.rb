@@ -1,6 +1,21 @@
+require 'faraday'
+require 'faraday/typhoeus'
 require 'health/status_check'
 
 class Health
+  PING_TIMEOUTS = { open_timeout: 1, timeout: 2 }.freeze
+
+  # Returns parsed JSON for JSON responses, otherwise the raw body (for example 'pong')
+  def self.ping(url)
+    connection = Faraday.new(request: PING_TIMEOUTS) do |faraday|
+      faraday.response :raise_error
+      faraday.response :json
+      faraday.adapter :typhoeus
+    end
+
+    connection.get(url).body
+  end
+
   def initialize(timeout_in_seconds_per_check: 2, num_retries_per_check: 2)
     @timeout_in_seconds_per_check = timeout_in_seconds_per_check
     @num_retries_per_check = num_retries_per_check

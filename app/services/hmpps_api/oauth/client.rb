@@ -17,7 +17,8 @@ module HmppsApi
           faraday.response :raise_error
           faraday.request(
             :retry,
-            max: 3, interval: 0.05, interval_randomness: 0.5, backoff_factor: 2, max_interval: 5,
+            # Every API call in the process waits for a token fetch, so retry only once
+            max: 1, interval: 0.05, interval_randomness: 0.5, backoff_factor: 2, max_interval: 5,
             retry_statuses: [502],
             methods: Faraday::Retry::Middleware::IDEMPOTENT_METHODS + [:post],
             retry_block: lambda { |env:, retry_count:, exception:, **|

@@ -66,8 +66,9 @@ module OffenderManagementAllocationClient
     config.redis_url = ENV['REDIS_URL']&.strip
 
     # Shared outbound HTTP timeout defaults for HMPPS API integrations
-    config.hmpps_api_open_timeout_seconds = ENV.fetch('HMPPS_API_OPEN_TIMEOUT_SECONDS', 5).to_i
-    config.hmpps_api_timeout_seconds = ENV.fetch('HMPPS_API_TIMEOUT_SECONDS', 30).to_i
+    # With retries, a stalled API call gives up in about 30 seconds, well before the 60-second ingress timeout
+    config.hmpps_api_open_timeout_seconds = ENV.fetch('HMPPS_API_OPEN_TIMEOUT_SECONDS', 2).to_i
+    config.hmpps_api_timeout_seconds = ENV.fetch('HMPPS_API_TIMEOUT_SECONDS', 10).to_i
 
     # Most helper threads one `ParallelApiReads` call can borrow, on top of the calling thread
     config.parallel_api_reads_helpers_per_call = 4

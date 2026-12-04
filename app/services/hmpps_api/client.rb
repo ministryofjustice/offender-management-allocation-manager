@@ -15,7 +15,7 @@ module HmppsApi
         faraday.response :raise_error
         faraday.request(
           :retry,
-          max: 3, interval: 0.05, interval_randomness: 0.5, backoff_factor: 2, max_interval: 5,
+          max: 2, interval: 0.05, interval_randomness: 0.5, backoff_factor: 2, max_interval: 5,
           retry_statuses: [502],
           methods: Faraday::Retry::Middleware::IDEMPOTENT_METHODS + extra_retry_methods,
           # For 401s we refresh the app token in the retry callback and
