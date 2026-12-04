@@ -5,6 +5,32 @@ describe Health do
 
   before { health.reset_checks! }
 
+  describe ".ping" do
+    let(:url) { 'https://api.example.com/health/ping' }
+
+    it "parses JSON responses without authenticating" do
+      stub_request(:get, url).to_return(
+        body: '{"status":"UP"}', headers: { 'Content-Type' => 'application/vnd.spring-boot.actuator.v3+json' }
+      )
+
+      expect(described_class.ping(url)).to eq('status' => 'UP')
+      expect(a_request(:get, url).with { |request| !request.headers.key?('Authorization') }).to have_been_made.once
+    end
+
+    it "returns plain text responses as they are" do
+      stub_request(:get, url).to_return(body: 'pong', headers: { 'Content-Type' => 'text/plain;charset=UTF-8' })
+
+      expect(described_class.ping(url)).to eq('pong')
+    end
+
+    it "sets bounded connection and request timeouts" do
+      stub_request(:get, url).to_return(body: 'pong')
+      expect(Faraday).to receive(:new).with(request: { open_timeout: 1, timeout: 2 }).and_call_original
+
+      described_class.ping(url)
+    end
+  end
+
   describe "status" do
     context "when all status checks return { 'status': 'UP' }" do
       it "is UP" do
